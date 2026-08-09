@@ -27,6 +27,8 @@ https://github.com/user-attachments/assets/e32d2233-d1c8-464a-ba14-fb5e5caad736
 4. [Size Limits and Restrictions](#size-limits-and-restrictions)
 5. [Events Reference](#events-reference)
 6. [Memory Footprint](#memory-footprint)
+7. [Bank 0 (HOME) Usage](#bank-0-home-usage)
+8. [Changelog](#changelog)
 
 ---
 
