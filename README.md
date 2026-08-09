@@ -721,3 +721,52 @@ the core compiles, move it independently of this plugin.
 
 </details>
 <!-- BANK0:END -->
+
+## Changelog
+
+Grouped by the date each change was merged into the official
+[gb-studio-plugins](https://github.com/gb-studio-dev/gb-studio-plugins) repository.
+
+Only bug fixes, new features and feature changes are listed. Engine version
+bumps, patch regeneration, packaging fixes and documentation edits are omitted.
+
+### 2026-08-07
+
+- Added further `#define` engine settings, so unused features can be compiled out to save ROM.
+
+### 2026-08-06
+
+- Added a maximum actor setting.
+- Bit-packed the actor behavior and actor state.
+- Normalised the unit field of the Iterate Actor event.
+
+### 2026-08-03
+
+- Added activation events, actor iteration, extra actor property getters and setters, and the ability to force-trigger actor scripts.
+
+### 2026-08-02
+
+- Added getter events for actor velocity.
+
+### 2026-07-29
+
+- Reverted the removal of the triangle collision mode.
+
+### 2026-07-28
+
+- Optimised the "Wait for actor in range" and "Wait for actor state" events.
+- Added by-actor-index variants of the events.
+
+### 2026-07-27
+
+- Actors can now trigger another actor's onHit script, and can trigger triggers.
+- Added different parenting settings, and engine-setting guards on the events.
+- New Z axis physics, and a platform behavior.
+- Refactored linked actors for parent actors, and added a batch of actor motion events.
+- Collision type is now configurable per actor behavior, and can be unchecked in the settings to remove its ROM usage.
+- Fixes for the crawler, the chase-actor event, the top-down platform behavior and a batch of other bugs.
+
+### 2026-07-03
+
+- Initial release.
+- Same-day fixes: state blipping, `int8_t` velocity instead of `int16_t`, and an `int16_t` calculation for bounce.
