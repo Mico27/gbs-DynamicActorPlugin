@@ -16,130 +16,46 @@
         "condition": {
           "type": "ne",
           "valueA": {
-            "type": "variable",
-            "value": "13"
+            "type": "engineField",
+            "value": "dynamic_actor_event_actor_idx"
           },
           "valueB": {
             "type": "number",
             "value": 0
           }
         },
-        "__collapseElse": false
+        "__collapseElse": true,
+        "__comment": false
       },
       "children": {
         "true": [
           {
-            "command": "EVENT_GET_ACTOR_Z_POSITION",
-            "args": {
-              "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
-              "variable": "8"
-            },
-            "id": "3aae5c65-6212-4ec1-bab1-6a7b8ccfc3e5"
-          },
-          {
             "command": "EVENT_IF",
             "args": {
               "condition": {
-                "type": "lt",
+                "type": "ne",
                 "valueA": {
                   "type": "variable",
-                  "value": "8"
+                  "value": "13"
                 },
                 "valueB": {
                   "type": "number",
-                  "value": 352
+                  "value": 0
                 }
               },
-              "__collapseElse": false,
-              "__collapse": false
+              "__collapseElse": true,
+              "__collapse": true
             },
             "children": {
               "true": [
                 {
-                  "command": "EVENT_COMMENT",
-                  "args": {
-                    "text": [
-                      "Has hit the net"
-                    ]
-                  },
-                  "id": "c52ef3c0-df86-439a-b546-c1ec9a26a2d0"
-                },
-                {
-                  "command": "DYNPROJ_EVENT_LAUNCH_PROJECTILE_SLOT",
-                  "args": {
-                    "tabs": "source",
-                    "slot": 2,
-                    "sourceType": "actor",
-                    "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
-                    "posX": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "posY": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "x": 0,
-                    "y": 4,
-                    "directionType": "direction",
-                    "otherActorId": "$self$",
-                    "direction": "right",
-                    "angle": 0,
-                    "angleVariable": "L0",
-                    "targetActorId": "$self$",
-                    "targetX": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "targetY": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "paramBehaviour": "plain",
-                    "paramX": {
-                      "type": "number",
-                      "value": 2
-                    },
-                    "paramTrailHead": "projectile",
-                    "paramTrailActor": "$self$",
-                    "paramY": {
-                      "type": "number",
-                      "value": 34
-                    },
-                    "paramPhase": {
-                      "type": "number",
-                      "value": 64
-                    },
-                    "paramActorIndex": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "__collapse": false
-                  },
-                  "id": "af283c90-22c2-4cdf-8a30-105d2f83b725"
-                },
-                {
-                  "command": "EVENT_SET_ACTOR_VELOCITY",
+                  "command": "EVENT_GET_ACTOR_Z_POSITION",
                   "args": {
                     "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
-                    "xVelocity": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "yVelocity": {
-                      "type": "number",
-                      "value": -8
-                    }
+                    "variable": "8"
                   },
-                  "id": "1612dd5e-e4e3-4e43-98c6-ddab9e2afc2d"
+                  "id": "3aae5c65-6212-4ec1-bab1-6a7b8ccfc3e5"
                 },
-                {
-                  "command": "EVENT_STOP",
-                  "args": {},
-                  "id": "a8a094e1-6bcb-430e-9ac2-5d9fc37789b4"
-                }
-              ],
-              "false": [
                 {
                   "command": "EVENT_IF",
                   "args": {
@@ -151,11 +67,11 @@
                       },
                       "valueB": {
                         "type": "number",
-                        "value": 448
+                        "value": 352
                       }
                     },
-                    "__collapseElse": true,
-                    "__collapse": true
+                    "__collapseElse": false,
+                    "__collapse": false
                   },
                   "children": {
                     "true": [
@@ -163,10 +79,10 @@
                         "command": "EVENT_COMMENT",
                         "args": {
                           "text": [
-                            "Hit the top of the net"
+                            "Has hit the net"
                           ]
                         },
-                        "id": "c81f56fc-c4da-4afe-9888-f96662b280f0"
+                        "id": "c52ef3c0-df86-439a-b546-c1ec9a26a2d0"
                       },
                       {
                         "command": "DYNPROJ_EVENT_LAUNCH_PROJECTILE_SLOT",
@@ -184,7 +100,7 @@
                             "value": 0
                           },
                           "x": 0,
-                          "y": 16,
+                          "y": 4,
                           "directionType": "direction",
                           "otherActorId": "$self$",
                           "direction": "right",
@@ -220,73 +136,184 @@
                           },
                           "__collapse": false
                         },
-                        "id": "8da56286-8b11-4fd5-a28c-d24e48ab313c"
-                      },
-                      {
-                        "command": "EVENT_SET_ACTOR_Z_VELOCITY",
-                        "args": {
-                          "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
-                          "zVelocity": {
-                            "type": "number",
-                            "value": -64
-                          }
-                        },
-                        "id": "de3975aa-7d93-45ac-a3d3-b0d68df68b23"
+                        "id": "af283c90-22c2-4cdf-8a30-105d2f83b725"
                       },
                       {
                         "command": "EVENT_SET_ACTOR_VELOCITY",
                         "args": {
                           "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
                           "xVelocity": {
-                            "type": "expression",
-                            "value": "rnd(16) - 8"
+                            "type": "number",
+                            "value": 0
                           },
                           "yVelocity": {
-                            "type": "expression",
-                            "value": "rnd(16) - 8"
+                            "type": "number",
+                            "value": -8
                           }
                         },
-                        "id": "7b5c2cd7-5915-4e63-bdc3-00d053120663"
+                        "id": "1612dd5e-e4e3-4e43-98c6-ddab9e2afc2d"
+                      },
+                      {
+                        "command": "EVENT_STOP",
+                        "args": {},
+                        "id": "a8a094e1-6bcb-430e-9ac2-5d9fc37789b4"
                       }
                     ],
-                    "false": []
+                    "false": [
+                      {
+                        "command": "EVENT_IF",
+                        "args": {
+                          "condition": {
+                            "type": "lt",
+                            "valueA": {
+                              "type": "variable",
+                              "value": "8"
+                            },
+                            "valueB": {
+                              "type": "number",
+                              "value": 448
+                            }
+                          },
+                          "__collapseElse": true,
+                          "__collapse": true
+                        },
+                        "children": {
+                          "true": [
+                            {
+                              "command": "EVENT_COMMENT",
+                              "args": {
+                                "text": [
+                                  "Hit the top of the net"
+                                ]
+                              },
+                              "id": "c81f56fc-c4da-4afe-9888-f96662b280f0"
+                            },
+                            {
+                              "command": "DYNPROJ_EVENT_LAUNCH_PROJECTILE_SLOT",
+                              "args": {
+                                "tabs": "source",
+                                "slot": 2,
+                                "sourceType": "actor",
+                                "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
+                                "posX": {
+                                  "type": "number",
+                                  "value": 0
+                                },
+                                "posY": {
+                                  "type": "number",
+                                  "value": 0
+                                },
+                                "x": 0,
+                                "y": 16,
+                                "directionType": "direction",
+                                "otherActorId": "$self$",
+                                "direction": "right",
+                                "angle": 0,
+                                "angleVariable": "L0",
+                                "targetActorId": "$self$",
+                                "targetX": {
+                                  "type": "number",
+                                  "value": 0
+                                },
+                                "targetY": {
+                                  "type": "number",
+                                  "value": 0
+                                },
+                                "paramBehaviour": "plain",
+                                "paramX": {
+                                  "type": "number",
+                                  "value": 2
+                                },
+                                "paramTrailHead": "projectile",
+                                "paramTrailActor": "$self$",
+                                "paramY": {
+                                  "type": "number",
+                                  "value": 34
+                                },
+                                "paramPhase": {
+                                  "type": "number",
+                                  "value": 64
+                                },
+                                "paramActorIndex": {
+                                  "type": "number",
+                                  "value": 0
+                                },
+                                "__collapse": false
+                              },
+                              "id": "8da56286-8b11-4fd5-a28c-d24e48ab313c"
+                            },
+                            {
+                              "command": "EVENT_SET_ACTOR_Z_VELOCITY",
+                              "args": {
+                                "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
+                                "zVelocity": {
+                                  "type": "number",
+                                  "value": -64
+                                }
+                              },
+                              "id": "de3975aa-7d93-45ac-a3d3-b0d68df68b23"
+                            },
+                            {
+                              "command": "EVENT_SET_ACTOR_VELOCITY",
+                              "args": {
+                                "actorId": "a88303d0-2223-450c-9693-b5d458da97af",
+                                "xVelocity": {
+                                  "type": "expression",
+                                  "value": "rnd(16) - 8"
+                                },
+                                "yVelocity": {
+                                  "type": "expression",
+                                  "value": "rnd(16) - 8"
+                                }
+                              },
+                              "id": "7b5c2cd7-5915-4e63-bdc3-00d053120663"
+                            }
+                          ],
+                          "false": []
+                        },
+                        "id": "1cdea914-7771-432f-bc1e-d18d8252e283"
+                      },
+                      {
+                        "command": "EVENT_SET_VALUE",
+                        "args": {
+                          "variable": "13",
+                          "value": {
+                            "type": "number",
+                            "value": 0
+                          },
+                          "__collapse": true
+                        },
+                        "id": "49f54a3b-cdd6-4008-bb93-e74b50cdd879"
+                      }
+                    ]
                   },
-                  "id": "1cdea914-7771-432f-bc1e-d18d8252e283"
-                },
-                {
-                  "command": "EVENT_SET_VALUE",
-                  "args": {
-                    "variable": "13",
-                    "value": {
-                      "type": "number",
-                      "value": 0
-                    },
-                    "__collapse": true
-                  },
-                  "id": "49f54a3b-cdd6-4008-bb93-e74b50cdd879"
+                  "id": "8a224e7d-faae-4f7b-a078-5e6ea8416cd0"
                 }
-              ]
+              ],
+              "false": []
             },
-            "id": "8a224e7d-faae-4f7b-a078-5e6ea8416cd0"
+            "id": "33fd5856-2e1a-4a69-b644-00adef83fc31"
+          },
+          {
+            "command": "EVENT_ACTOR_HIDE",
+            "args": {
+              "actorId": "89538e2e-ac10-4284-b4bf-702c99ef55a9",
+              "__collapse": true
+            },
+            "id": "83475a89-7a25-4416-813b-3fc25019f7c0"
+          },
+          {
+            "command": "EVENT_ACTOR_STOP_UPDATE",
+            "args": {
+              "actorId": "89538e2e-ac10-4284-b4bf-702c99ef55a9",
+              "__collapse": true
+            },
+            "id": "8736c012-c0fb-48ba-a9d9-635cf2711111"
           }
         ],
         "false": []
       },
-      "id": "33fd5856-2e1a-4a69-b644-00adef83fc31"
-    },
-    {
-      "command": "EVENT_ACTOR_HIDE",
-      "args": {
-        "actorId": "89538e2e-ac10-4284-b4bf-702c99ef55a9"
-      },
-      "id": "83475a89-7a25-4416-813b-3fc25019f7c0"
-    },
-    {
-      "command": "EVENT_ACTOR_STOP_UPDATE",
-      "args": {
-        "actorId": "89538e2e-ac10-4284-b4bf-702c99ef55a9"
-      },
-      "id": "8736c012-c0fb-48ba-a9d9-635cf2711111"
+      "id": "02a1d19d-4549-4348-aa19-eed577ff10fd"
     }
   ],
   "leaveScript": [],

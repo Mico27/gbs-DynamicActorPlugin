@@ -34,7 +34,7 @@ Index: src/states/shmup.c
      actor_t *hit_actor;
      UBYTE tile_start, tile_end;
      direction_e new_dir = DIR_NONE;
-@@ -265,22 +267,26 @@
+@@ -265,9 +267,9 @@
              tile_start = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.left);
              tile_end   = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
              if (angle > ANGLE_90DEG && angle < ANGLE_270DEG) { // Moving down
@@ -45,8 +45,7 @@ Index: src/states/shmup.c
                      PLAYER.pos.y = TILE_TO_SUBPX(tile_y) - EXCLUSIVE_OFFSET(PLAYER.bounds.bottom);
  #ifdef ENABLE_DOWN_COLLISION_METATILE
                      on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_DOWN);
-+                } else {
-+                    reset_collision_cache(DIR_DOWN);
+@@ -276,9 +278,9 @@
  #endif
                  }
              } else { // Moving up
@@ -57,13 +56,7 @@ Index: src/states/shmup.c
                      PLAYER.pos.y = TILE_TO_SUBPX(tile_y + 1) - PLAYER.bounds.top;
  #ifdef ENABLE_UP_COLLISION_METATILE
                      on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_UP);
-+                } else {
-+                    reset_collision_cache(DIR_UP);
- #endif
-                 }
-             }
-         }
-@@ -290,22 +296,26 @@
+@@ -294,9 +296,9 @@
              tile_start = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
              tile_end   = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
              if (angle > ANGLE_0DEG && angle < ANGLE_180DEG) { // Moving right
@@ -74,8 +67,7 @@ Index: src/states/shmup.c
                      PLAYER.pos.x = TILE_TO_SUBPX(tile_x) - EXCLUSIVE_OFFSET(PLAYER.bounds.right);
  #ifdef ENABLE_RIGHT_COLLISION_METATILE
                      on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_RIGHT);
-+                } else {
-+                    reset_collision_cache(DIR_RIGHT);
+@@ -305,9 +307,9 @@
  #endif
                  }
              } else { // Moving left
@@ -86,13 +78,7 @@ Index: src/states/shmup.c
                      PLAYER.pos.x = TILE_TO_SUBPX(tile_x + 1) - PLAYER.bounds.left;
  #ifdef ENABLE_LEFT_COLLISION_METATILE
                      on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_LEFT);
-+                } else {
-+                    reset_collision_cache(DIR_LEFT);
- #endif
-                 }
-             }
-         }
-@@ -379,60 +389,68 @@
+@@ -387,60 +389,68 @@
              tile_start = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
              tile_end   = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
              if (shooter_direction == DIR_RIGHT) {
@@ -165,7 +151,7 @@ Index: src/states/shmup.c
  #endif
              }
          }
-@@ -481,12 +499,8 @@
+@@ -489,12 +499,8 @@
      }
  #endif
  

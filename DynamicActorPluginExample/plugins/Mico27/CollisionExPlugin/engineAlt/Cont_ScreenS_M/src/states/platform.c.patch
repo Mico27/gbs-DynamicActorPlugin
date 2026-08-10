@@ -60,27 +60,31 @@ Index: src/states/platform.c
          if (tile)
          {
  #ifdef FEAT_PLATFORM_SLOPES
-@@ -1197,9 +1199,19 @@
- #ifdef ENABLE_PLAT_LEFT_COLLISION_METATILE
-                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_LEFT);
- #endif
-             }
+@@ -1191,15 +1193,21 @@
+ #if ENABLE_PLAT_HORIZONTAL_COLLISION_METATILE
+             if (moving_right){
+ #ifdef ENABLE_PLAT_RIGHT_COLLISION_METATILE
+                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_RIGHT);
++#endif
+             } else {
++#ifdef ENABLE_PLAT_LEFT_COLLISION_METATILE
++                on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_LEFT);
++#endif
++            }
 +        } else {
 +            if (moving_right){
 +#ifdef ENABLE_PLAT_RIGHT_COLLISION_METATILE
-+                reset_collision_cache(DIR_RIGHT);
+                 reset_collision_cache(DIR_RIGHT);
  #endif
-+            } else {
-+#ifdef ENABLE_PLAT_LEFT_COLLISION_METATILE
-+                reset_collision_cache(DIR_LEFT);
-+#endif
-+            }
-+#endif
-         }
- 
-     finally_update_x:
-         PLAYER.pos.x = new_x;
-@@ -1292,9 +1304,9 @@
+             } else {
+ #ifdef ENABLE_PLAT_LEFT_COLLISION_METATILE
+-                on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_LEFT);
+-            } else {
+                 reset_collision_cache(DIR_LEFT);
+ #endif
+             }
+ #endif
+@@ -1296,9 +1304,9 @@
                      plat_slope_y = tile_hit_y;
                      plat_on_slope = tile;
                      plat_grounded = TRUE;
@@ -91,7 +95,7 @@ Index: src/states/platform.c
                          plat_vel_y = 0;
                          plat_vel_x = 0;
                          PLAYER.pos.x -= plat_delta_x;
-@@ -1324,9 +1336,9 @@
+@@ -1328,9 +1336,9 @@
  #endif
                  goto finally_update_y;
              }
@@ -102,18 +106,7 @@ Index: src/states/platform.c
  #ifdef FEAT_PLATFORM_DROP_THROUGH
                  // Only drop through platforms without a bottom collision
                  if (plat_drop_timer && !(tile & COLLISION_BOTTOM))
-@@ -1342,8 +1354,10 @@
- #endif
-                 plat_grounded = TRUE;
- #ifdef ENABLE_PLAT_DOWN_COLLISION_METATILE
-                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_DOWN);
-+            } else {
-+                reset_collision_cache(DIR_DOWN);
- #endif
-             }
-         finally_update_y:
-             if (plat_grounded && (plat_state != DASH_STATE)) {
-@@ -1354,9 +1368,9 @@
+@@ -1360,9 +1368,9 @@
          else if (plat_delta_y < 0)
          {
              // Moving Upward
@@ -124,18 +117,7 @@ Index: src/states/platform.c
              if (tile)
              {
                  // Hit the ceiling
-@@ -1377,8 +1391,10 @@
- #endif
-                 plat_next_state = FALL_STATE;
- #ifdef ENABLE_PLAT_UP_COLLISION_METATILE
-                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_UP);
-+            } else {
-+                reset_collision_cache(DIR_UP);
- #endif
-             }
-             PLAYER.pos.y = new_y;
-         }
-@@ -1485,13 +1501,8 @@
+@@ -1493,13 +1501,8 @@
              }
          }
      }
@@ -149,7 +131,7 @@ Index: src/states/platform.c
      {
          trigger_activate_at_intersection(&PLAYER.bounds, &PLAYER.pos, INPUT_PLATFORM_FORCE_TRIGGER);
  #ifdef ENABLE_PLAT_ENTER_METATILE
-@@ -2121,9 +2132,9 @@
+@@ -2129,9 +2132,9 @@
          // Check if grounded
          UWORD p_half_width = DIV_2(PLAYER.bounds.right - PLAYER.bounds.left);
          UBYTE tile_x_mid = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.left + p_half_width);
@@ -160,7 +142,7 @@ Index: src/states/platform.c
          if (
              // Can dash from ground and is grounded (or coyote time)
              ((plat_dash_jump_from & DASH_FROM_GROUND) && plat_grounded)
-@@ -2176,9 +2187,9 @@
+@@ -2184,9 +2187,9 @@
  
          UBYTE tile_start = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
          UBYTE tile_end = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
@@ -171,7 +153,7 @@ Index: src/states/platform.c
          while (tile_start != tile_end)
          {
              UBYTE tile = tile_at(tile_x, tile_start);
-@@ -2223,9 +2234,9 @@
+@@ -2231,9 +2234,9 @@
              plat_vel_y = -plat_climb_vel;
          }
          // If reached the top of ladder and tile just below can be stood on then let go of ladder
@@ -182,7 +164,7 @@ Index: src/states/platform.c
              plat_next_state = GROUND_STATE;
              PLAYER.pos.y = TILE_TO_SUBPX(SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1) - PLAYER.bounds.bottom - 1;
              return;
-@@ -2246,9 +2257,9 @@
+@@ -2254,9 +2257,9 @@
          {
              plat_vel_y = plat_climb_vel;
          }
@@ -193,7 +175,7 @@ Index: src/states/platform.c
              plat_next_state = GROUND_STATE;
              PLAYER.pos.y = TILE_TO_SUBPX(tile_y) - PLAYER.bounds.bottom - 1;
              return;
-@@ -2275,9 +2286,9 @@
+@@ -2283,9 +2286,9 @@
  
          // If tile below player can be stood on then let go of ladder
          UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
@@ -204,7 +186,7 @@ Index: src/states/platform.c
              plat_vel_x = 0;
              plat_next_state = FALL_STATE;
              return;
-@@ -2300,9 +2311,9 @@
+@@ -2308,9 +2311,9 @@
                  plat_vel_x = -plat_climb_vel;
                  return;
              }
@@ -215,7 +197,7 @@ Index: src/states/platform.c
                  plat_next_state = LADDER_STATE; // If there is a wall, stay on the ladder.
                  return;
              }
-@@ -2316,9 +2327,9 @@
+@@ -2324,9 +2327,9 @@
  
          // If tile below player can be stood on then let go of ladder
          UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
@@ -226,7 +208,7 @@ Index: src/states/platform.c
              plat_vel_x = 0;
              plat_next_state = FALL_STATE;
              return;
-@@ -2342,9 +2353,9 @@
+@@ -2350,9 +2353,9 @@
                  plat_vel_x = plat_climb_vel;
                  return;
              }
