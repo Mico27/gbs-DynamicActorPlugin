@@ -637,7 +637,7 @@ static void move_and_collide(UBYTE mask)
         UBYTE tile_end   = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
         if (delta.x > 0) {
             UBYTE tile_x = SUBPX_TO_TILE(new_x + PLAYER.bounds.right);
-            UBYTE tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_LEFT), tile_x, tile_start, tile_end);
+            UBYTE tile = tile_col_test_range_y(COLLISION_LEFT, tile_x, tile_start, tile_end);
             if (tile) {
                 new_x = TILE_TO_SUBPX(tile_x) - EXCLUSIVE_OFFSET(PLAYER.bounds.right);
                 adv_vel_x = 0;
@@ -664,11 +664,13 @@ static void move_and_collide(UBYTE mask)
                 }
 #ifdef ENABLE_ADV_RIGHT_COLLISION_METATILE
                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_RIGHT);
+            } else {
+                reset_collision_cache(DIR_RIGHT);
 #endif
             }
         } else if (delta.x < 0) {
             UBYTE tile_x = SUBPX_TO_TILE(new_x + PLAYER.bounds.left);
-            UBYTE tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_RIGHT), tile_x, tile_start, tile_end);
+            UBYTE tile = tile_col_test_range_y(COLLISION_RIGHT, tile_x, tile_start, tile_end);
             if (tile) {
                 new_x = TILE_TO_SUBPX(tile_x + 1) - PLAYER.bounds.left;
                 adv_vel_x = 0;
@@ -695,6 +697,8 @@ static void move_and_collide(UBYTE mask)
                 }
 #ifdef ENABLE_ADV_LEFT_COLLISION_METATILE
                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_LEFT);
+            } else {
+                reset_collision_cache(DIR_LEFT);
 #endif
             }
         }
@@ -718,7 +722,7 @@ static void move_and_collide(UBYTE mask)
         UBYTE tile_end   = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
         if (delta.y > 0) {
             UBYTE tile_y = SUBPX_TO_TILE(new_y + PLAYER.bounds.bottom);
-            UBYTE tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_TOP), tile_y, tile_start, tile_end);
+            UBYTE tile = tile_col_test_range_x(COLLISION_TOP, tile_y, tile_start, tile_end);
             if (tile) {
                 new_y = TILE_TO_SUBPX(tile_y) - EXCLUSIVE_OFFSET(PLAYER.bounds.bottom);
                 adv_vel_y = 0;
@@ -745,11 +749,13 @@ static void move_and_collide(UBYTE mask)
                 }
 #ifdef ENABLE_ADV_DOWN_COLLISION_METATILE
                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_DOWN);
+            } else {
+                reset_collision_cache(DIR_DOWN);
 #endif
             }
         } else if (delta.y < 0) {
             UBYTE tile_y = SUBPX_TO_TILE(new_y + PLAYER.bounds.top);
-            UBYTE tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_BOTTOM), tile_y, tile_start, tile_end);
+            UBYTE tile = tile_col_test_range_x(COLLISION_BOTTOM, tile_y, tile_start, tile_end);
             if (tile) {
                 new_y = TILE_TO_SUBPX(tile_y + 1) - PLAYER.bounds.top;
                 adv_vel_y = 0;
@@ -776,6 +782,8 @@ static void move_and_collide(UBYTE mask)
                 }
 #ifdef ENABLE_ADV_UP_COLLISION_METATILE
                 on_player_metatile_collision(tile_hit_x, tile_hit_y, DIR_UP);
+            } else {
+                reset_collision_cache(DIR_UP);
 #endif
             }
         }
@@ -973,15 +981,15 @@ static void dash_init(void)
         UBYTE col = 0;
 
         if (PLAYER.dir == DIR_LEFT || PLAYER.dir == DIR_RIGHT) {
-            col = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_ALL), tile_left, tile_top, tile_bottom);
+            col = tile_col_test_range_y(COLLISION_ALL, tile_left, tile_top, tile_bottom);
             if (!col) {
-                col = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_ALL), tile_right, tile_top, tile_bottom);
+                col = tile_col_test_range_y(COLLISION_ALL, tile_right, tile_top, tile_bottom);
             }
         }
         else {
-            col = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_ALL), tile_top, tile_left, tile_right);
+            col = tile_col_test_range_x(COLLISION_ALL, tile_top, tile_left, tile_right);
             if (!col) {
-                col = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_ALL), tile_bottom, tile_left, tile_right);
+                col = tile_col_test_range_x(COLLISION_ALL, tile_bottom, tile_left, tile_right);
             }
         }
 
