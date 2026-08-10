@@ -140,6 +140,10 @@
     {
       "id": "DYNPROJ_MAX_PROJECTILES",
       "value": 6
+    },
+    {
+      "id": "DYNAMIC_ACTOR_ENABLE_XOR_TILE_COLLISION",
+      "value": 1
     }
   ]
 }

@@ -934,9 +934,9 @@ static void dash_init(void)
         UBYTE tile_end = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
         UBYTE tile_xl = SUBPX_TO_TILE(new_x + PLAYER.bounds.left);
         UBYTE tile_xr = SUBPX_TO_TILE(new_x + PLAYER.bounds.right);
-        UBYTE col = tile_col_test_range_x(COLLISION_ALL, tile_start, tile_xl, tile_xr);
+        UBYTE col = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_ALL), tile_start, tile_xl, tile_xr);
         if (!col) {
-            col = tile_col_test_range_x(COLLISION_ALL, tile_end, tile_xl, tile_xr);
+            col = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_ALL), tile_end, tile_xl, tile_xr);
         }
         if (col) {
             plat_next_state = FALL_STATE;
@@ -1149,7 +1149,7 @@ static void move_and_collide(UBYTE mask)
 
         UBYTE tile_x = SUBPX_TO_TILE(new_x + bounds_edge);
 
-        UBYTE tile = tile_col_test_range_y(hit_flag, tile_x, tile_y_start, tile_y_end);
+        UBYTE tile = tile_col_test_range_y(PLAYER_TILE_COL(hit_flag), tile_x, tile_y_start, tile_y_end);
 
         if (tile)
         {
@@ -1280,7 +1280,7 @@ static void move_and_collide(UBYTE mask)
                     plat_on_slope = tile;
                     plat_grounded = TRUE;
 
-                    UBYTE top_tile = tile_col_test_range_x(COLLISION_BOTTOM, slope_top_tile_y, tile_x_start, tile_x_end);
+                    UBYTE top_tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_BOTTOM), slope_top_tile_y, tile_x_start, tile_x_end);
                     if (top_tile) {
                         plat_vel_y = 0;
                         plat_vel_x = 0;
@@ -1312,7 +1312,7 @@ static void move_and_collide(UBYTE mask)
                 goto finally_update_y;
             }
 
-            tile = tile_col_test_range_x(COLLISION_TOP, new_tile_y, tile_x_start, tile_x_end);
+            tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_TOP), new_tile_y, tile_x_start, tile_x_end);
             if (tile) {
 #ifdef FEAT_PLATFORM_DROP_THROUGH
                 // Only drop through platforms without a bottom collision
@@ -1339,7 +1339,7 @@ static void move_and_collide(UBYTE mask)
         {
             // Moving Upward
             UBYTE tile_y = SUBPX_TO_TILE(new_y + PLAYER.bounds.top);
-            UBYTE tile = tile_col_test_range_x(COLLISION_BOTTOM, tile_y, tile_x_start, tile_x_end);
+            UBYTE tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_BOTTOM), tile_y, tile_x_start, tile_x_end);
 
             if (tile)
             {
@@ -2100,7 +2100,7 @@ static void state_update_dash(void) {
         UWORD p_half_width = DIV_2(PLAYER.bounds.right - PLAYER.bounds.left);
         UBYTE tile_x_mid = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.left + p_half_width);
         UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
-        plat_grounded = tile_at(tile_x_mid, tile_y) & (COLLISION_TOP | COLLISION_SLOPE);
+        plat_grounded = tile_at(tile_x_mid, tile_y) & PLAYER_TILE_COL(COLLISION_TOP | COLLISION_SLOPE);
 
         if (
             // Can dash from ground and is grounded (or coyote time)
@@ -2155,7 +2155,7 @@ static void state_update_ladder(void) {
         UBYTE tile_start = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
         UBYTE tile_end = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
         UBYTE tile_x = tile_x_mid + (PLAYER.dir == DIR_LEFT ? -1 : 1);
-        UBYTE tile_edge = (PLAYER.dir == DIR_LEFT ? COLLISION_RIGHT : COLLISION_LEFT);
+        UBYTE tile_edge = PLAYER_TILE_COL(PLAYER.dir == DIR_LEFT ? COLLISION_RIGHT : COLLISION_LEFT);
 
         while (tile_start != tile_end)
         {
@@ -2202,7 +2202,7 @@ static void state_update_ladder(void) {
         }
         // If reached the top of ladder and tile just below can be stood on then let go of ladder
         else if (tile_at(tile_x_mid, SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1) &
-                    COLLISION_TOP)
+                    PLAYER_TILE_COL(COLLISION_TOP))
         {
             plat_next_state = GROUND_STATE;
             PLAYER.pos.y = TILE_TO_SUBPX(SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1) - PLAYER.bounds.bottom - 1;
@@ -2225,7 +2225,7 @@ static void state_update_ladder(void) {
             plat_vel_y = plat_climb_vel;
         }
         // If reached bottom of ladder then let go
-        else if (tile & COLLISION_TOP)
+        else if (tile & PLAYER_TILE_COL(COLLISION_TOP))
         {
             plat_next_state = GROUND_STATE;
             PLAYER.pos.y = TILE_TO_SUBPX(tile_y) - PLAYER.bounds.bottom - 1;
@@ -2254,7 +2254,7 @@ static void state_update_ladder(void) {
         // If tile below player can be stood on then let go of ladder
         UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
         UBYTE tile = tile_at(tile_x_mid, tile_y);
-        if (tile & COLLISION_TOP)
+        if (tile & PLAYER_TILE_COL(COLLISION_TOP))
         {
             plat_vel_x = 0;
             plat_next_state = FALL_STATE;
@@ -2279,7 +2279,7 @@ static void state_update_ladder(void) {
                 return;
             }
 #ifdef FEAT_PLATFORM_LADDERS_WALK_OFF
-            else if (tile & COLLISION_RIGHT)
+            else if (tile & PLAYER_TILE_COL(COLLISION_RIGHT))
             {
                 plat_next_state = LADDER_STATE; // If there is a wall, stay on the ladder.
                 return;
@@ -2295,7 +2295,7 @@ static void state_update_ladder(void) {
         // If tile below player can be stood on then let go of ladder
         UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom) + 1;
         UBYTE tile = tile_at(tile_x_mid, tile_y);
-        if (tile & COLLISION_TOP)
+        if (tile & PLAYER_TILE_COL(COLLISION_TOP))
         {
             plat_vel_x = 0;
             plat_next_state = FALL_STATE;
@@ -2321,7 +2321,7 @@ static void state_update_ladder(void) {
                 return;
             }
 #ifdef FEAT_PLATFORM_LADDERS_WALK_OFF
-            else if (tile & COLLISION_LEFT)
+            else if (tile & PLAYER_TILE_COL(COLLISION_LEFT))
             {
                 plat_next_state = LADDER_STATE;
                 return;

@@ -8,7 +8,7 @@
   "startDirection": "down",
   "showCollisionExtraTiles": false,
   "showCollisionTileValues": false,
-  "collisionLayerOpacity": 40,
+  "collisionLayerOpacity": 50,
   "sgbEnabled": false,
   "customHead": "",
   "defaultBackgroundPaletteIds": [
@@ -111,9 +111,6 @@
   "showRomUsageAfterBuild": false,
   "romFilename": "",
   "defaultSceneTypeId": "TOPDOWN",
-  "disabledSceneTypeIds": [
-    "POINTNCLICK",
-    "SHMUP"
-  ],
+  "disabledSceneTypeIds": [],
   "autoTileFlipEnabled": true
 }

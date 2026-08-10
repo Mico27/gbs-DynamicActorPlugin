@@ -270,7 +270,7 @@ void shmup_update(void) BANKED {
             tile_end   = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
             if (angle > ANGLE_90DEG && angle < ANGLE_270DEG) { // Moving down
                 UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
-                tile = tile_col_test_range_x(COLLISION_TOP, tile_y, tile_start, tile_end);
+                tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_TOP), tile_y, tile_start, tile_end);
                 if (tile) {
                     PLAYER.pos.y = TILE_TO_SUBPX(tile_y) - EXCLUSIVE_OFFSET(PLAYER.bounds.bottom);
 #ifdef ENABLE_DOWN_COLLISION_METATILE
@@ -279,7 +279,7 @@ void shmup_update(void) BANKED {
                 }
             } else { // Moving up
                 UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
-                tile = tile_col_test_range_x(COLLISION_BOTTOM, tile_y, tile_start, tile_end);
+                tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_BOTTOM), tile_y, tile_start, tile_end);
                 if (tile) {
                     PLAYER.pos.y = TILE_TO_SUBPX(tile_y + 1) - PLAYER.bounds.top;
 #ifdef ENABLE_UP_COLLISION_METATILE
@@ -295,7 +295,7 @@ void shmup_update(void) BANKED {
             tile_end   = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
             if (angle > ANGLE_0DEG && angle < ANGLE_180DEG) { // Moving right
                 UBYTE tile_x = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
-                tile = tile_col_test_range_y(COLLISION_LEFT, tile_x, tile_start, tile_end);
+                tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_LEFT), tile_x, tile_start, tile_end);
                 if (tile) {
                     PLAYER.pos.x = TILE_TO_SUBPX(tile_x) - EXCLUSIVE_OFFSET(PLAYER.bounds.right);
 #ifdef ENABLE_RIGHT_COLLISION_METATILE
@@ -304,7 +304,7 @@ void shmup_update(void) BANKED {
                 }
             } else { // Moving left
                 UBYTE tile_x = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.left);
-                tile = tile_col_test_range_y(COLLISION_RIGHT, tile_x, tile_start, tile_end);
+                tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_RIGHT), tile_x, tile_start, tile_end);
                 if (tile) {
                     PLAYER.pos.x = TILE_TO_SUBPX(tile_x + 1) - PLAYER.bounds.left;
 #ifdef ENABLE_LEFT_COLLISION_METATILE
@@ -384,7 +384,7 @@ void shmup_update(void) BANKED {
             tile_end   = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
             if (shooter_direction == DIR_RIGHT) {
                 UBYTE tile_x = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
-                tile = tile_col_test_range_y(COLLISION_LEFT, tile_x, tile_start, tile_end);
+                tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_LEFT), tile_x, tile_start, tile_end);
                 IF_FREE_MOVEMENT({
                     if (tile) {
                         PLAYER.pos.x = TILE_TO_SUBPX(tile_x) - EXCLUSIVE_OFFSET(PLAYER.bounds.right);
@@ -397,7 +397,7 @@ void shmup_update(void) BANKED {
 #endif
             } else { // DIR_LEFT
                 UBYTE tile_x = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.left);
-                tile = tile_col_test_range_y(COLLISION_RIGHT, tile_x, tile_start, tile_end);
+                tile = tile_col_test_range_y(PLAYER_TILE_COL(COLLISION_RIGHT), tile_x, tile_start, tile_end);
                 IF_FREE_MOVEMENT({
                     if (tile) {
                         PLAYER.pos.x = TILE_TO_SUBPX(tile_x + 1) - PLAYER.bounds.left;
@@ -414,7 +414,7 @@ void shmup_update(void) BANKED {
             tile_end   = SUBPX_TO_TILE(PLAYER.pos.x + PLAYER.bounds.right);
             if (shooter_direction == DIR_DOWN) {
                 UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.bottom);
-                tile = tile_col_test_range_x(COLLISION_TOP, tile_y, tile_start, tile_end);
+                tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_TOP), tile_y, tile_start, tile_end);
                 IF_FREE_MOVEMENT({
                     if (tile) {
                         PLAYER.pos.y = TILE_TO_SUBPX(tile_y) - EXCLUSIVE_OFFSET(PLAYER.bounds.bottom);
@@ -427,7 +427,7 @@ void shmup_update(void) BANKED {
 #endif
             } else { // DIR_UP
                 UBYTE tile_y = SUBPX_TO_TILE(PLAYER.pos.y + PLAYER.bounds.top);
-                tile = tile_col_test_range_x(COLLISION_BOTTOM, tile_y, tile_start, tile_end);
+                tile = tile_col_test_range_x(PLAYER_TILE_COL(COLLISION_BOTTOM), tile_y, tile_start, tile_end);
                 IF_FREE_MOVEMENT({
                     if (tile) {
                         PLAYER.pos.y = TILE_TO_SUBPX(tile_y + 1) - PLAYER.bounds.top;

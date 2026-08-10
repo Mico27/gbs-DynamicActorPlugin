@@ -29,7 +29,7 @@
     "",
     ""
   ],
-  "collisions": "0fc1+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f21+",
+  "collisions": "0fc1+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+006+2012+006+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f2+001e+0f21+",
   "autoFadeSpeed": 1,
   "symbol": "scene_2",
   "x": 280,
@@ -43,7 +43,8 @@
         "spriteStateId": "",
         "reserveTiles": 0,
         "uploadNow": true,
-        "setBounds": true
+        "setBounds": true,
+        "__collapse": true
       },
       "id": "ffd1f6d2-7222-4256-a2eb-556df41d4a0d"
     },
@@ -401,9 +402,21 @@
     {
       "command": "EVENT_GBVM_SCRIPT",
       "args": {
-        "references": []
+        "references": [],
+        "__collapse": true
       },
       "id": "0c2b3110-a193-456c-a261-4a47dabffc36"
+    },
+    {
+      "command": "EVENT_ENGINE_FIELD_SET",
+      "args": {
+        "engineFieldKey": "player_xor_tile_collision",
+        "value": {
+          "type": "number",
+          "value": 32
+        }
+      },
+      "id": "8e8634e9-ef2b-4a3d-ac8b-599c3e905f97"
     }
   ],
   "playerHit1Script": [],
