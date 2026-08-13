@@ -657,19 +657,20 @@ move.
 | Collision model: Triangle | — | — | **1,779 B** |
 | Collision model: Bounding box | — | — | **1,976 B** |
 | Enable slope collision *(off by default — cost of turning it on)* | — | +1 B | +1,629 B |
-| Max actors *(slider 1–21, default 21)* | — | 67 B/step | 31.65 B/step |
+| Enable tile collision override *(off by default — cost of turning it on)* | — | +1 B | +504 B |
+| Max actors *(slider 1–21, default 21)* | — | 67 B/step | 31.45 B/step |
 | Max behavior slots *(slider 1–15, default 8)* | — | 8 B/step | — |
 | Max moving platforms *(slider 1–8, default 2)* | — | 11 B/step | — |
 | Component: Gravity | — | — | **308 B** |
-| Topdown Z axis *(off by default — cost of turning it on)* | +91 B | +107 B | +1,113 B |
+| Topdown Z axis *(off by default — cost of turning it on)* | +91 B | +107 B | +1,167 B |
 | Component: Move horizontally | — | — | **5,735 B** |
 | Component: Move vertically | — | — | **4,329 B** |
 | Component: Turn at ledges | — | — | **1,947 B** |
 | Component: Turn at walls | — | — | **54 B** |
 | Component: Bounce on floor/ceiling | — | — | **208 B** |
-| Component: Parent actors / moving platforms | — | **150 B** | **2,120 B** |
-| Parenting mode → *Static parenting (Fast)* | — | −84 B | −406 B |
-| Parenting mode → *Inherit first parent velocity (Slower)* | — | −80 B | −152 B |
+| Component: Parent actors / moving platforms | — | **150 B** | **2,101 B** |
+| Parenting mode → *Static parenting (Fast)* | — | −84 B | −412 B |
+| Parenting mode → *Inherit first parent velocity (Slower)* | — | −80 B | −158 B |
 | Platforms attach the player only *(off by default — cost of turning it on)* | — | — | +25 B |
 | Component: Collide with other actors | — | — | **1,111 B** |
 | Component: Trigger other actors' On Hit | — | — | **706 B** |
@@ -684,18 +685,18 @@ move.
 | Tools: Get / Set extended actor properties | — | — | **1,432 B** |
 | Tools: Force trigger actor script | — | — | **395 B** |
 | Tools: Get actor at point | — | — | **376 B** |
-| VM: Wait for collision | — | — | **1,129 B** |
+| VM: Wait for collision | — | — | **1,142 B** |
 | VM: Wait for actor in range | — | — | **431 B** |
 | VM: Wait for actor state | — | — | **134 B** |
 | VM motion: Chase actor | — | — | **855 B** |
 | VM motion: Move to position by velocity | — | — | **2,309 B** |
 | VM motion: Crawl step | — | — | **2,268 B** |
 
-Turning off every on-by-default switch above frees **181 B** of WRAM, **34,378 B** of banked ROM — the full
+Turning off every on-by-default switch above frees **181 B** of WRAM, **34,196 B** of banked ROM — the full
 span between this plugin at its fullest and stripped to nothing. Treat it as a
 ceiling rather than a recipe: you keep whatever your game actually uses.
 
-- **Max actors**: going from 1 to 21 moves WRAM by +1,340 B, banked ROM by +633 B.
+- **Max actors**: going from 1 to 21 moves WRAM by +1,340 B, banked ROM by +629 B.
 - **Max behavior slots**: going from 1 to 15 moves WRAM by +112 B.
 - **Max moving platforms**: going from 1 to 8 moves WRAM by +77 B.
 
@@ -722,12 +723,27 @@ and settings that gate other settings only show their own contribution.
 
 ## Memory Footprint
 
-All of the plugin's state lives in WRAM. How much it consumes depends on which
-components are enabled and on the slider settings. Per-actor costs are multiplied by
-`MAX_ACTORS` — the **Max actors** setting, **21** by default (active *and* inactive
-slots). The figures below assume that default; lowering it scales every per-actor row
-down proportionally, and shrinks the engine's own `actors[]` array on top of that
-(60-71 B per slot).
+Measured against the stock GB Studio **4.3.0-e1** engine by `measure_plugin_memory.js` (per-file SDCC compile with GB Studio's own build flags, at default engine settings; report of 2026-08-13). Figures are this plugin's *delta* versus stock — a file that replaces a stock engine file counts only the difference, which is why a plugin can come out negative. Using the plugin's events additionally compiles a few bytes of GBVM script per call into your project's script banks, on top of the fixed cost below.
+
+| Budget | Cost |
+|---|---|
+| Bank 0 (HOME) | 0 bytes |
+| WRAM | +381 bytes |
+| Banked ROM | +22,377 bytes |
+
+- **Bank 0:** nothing. Every function the plugin adds is compiled into a switchable ROM bank.
+- **WRAM:** 381 bytes at the default configuration. Almost all of the plugin's cost is here, and it is the budget worth watching — see the breakdown below.
+- **Banked ROM:** 22,377 bytes at the default component set — most of the plugin, and nearly all of it optional. Components you do not use switch off individually, and the two big default-off ones (Topdown Z axis, slope collision) add 1,167 and 1,629 bytes when switched on. See [What each engine setting costs](#what-each-engine-setting-costs), where turning off every on-by-default switch frees 34,196 bytes of banked ROM and 181 bytes of WRAM.
+- **Engine WRAM headroom:** a stock GB Studio 4.3.0 project leaves about **854 bytes** of WRAM free (usable engine WRAM is 7,776 bytes at 0xC0A0–0xDF00; the stock engine uses 6,922). With this plugin installed roughly **473 bytes** remain. That does not change with the number of global variables your project defines: the script memory array is a fixed 3,584 bytes at stock engine settings (VM_HEAP_SIZE + VM_MAX_CONTEXTS × VM_CONTEXT_STACK_SIZE = 768 + 16 × 64 words).
+- **SRAM:** not used. Save slots and cartridge requirements are unaffected.
+
+### Where the WRAM goes
+
+How much the plugin consumes depends on which components are enabled and on the slider
+settings. Per-actor costs are multiplied by `MAX_ACTORS` — the **Max actors** setting,
+**21** by default (active *and* inactive slots). The rows below assume that default;
+lowering it scales every per-actor row down proportionally, and shrinks the engine's own
+`actors[]` array on top of that (60-71 B per slot).
 
 | What | Size | Present when |
 |---|---|---|
@@ -745,26 +761,18 @@ down proportionally, and shrinks the engine's own `actors[]` array on top of tha
 | Slope scratch | **1 B** | *Slope collision* (with triangle/bounding-box model) |
 | Per actor: last-trigger index | 1 B × 21 = **21 B** | *Actors activate triggers* |
 
-**Totals:**
+The rows account for roughly 371 B of the measured 381 B at the default configuration
+(Parent actors on, *delta* parenting mode, Z axis off, slope off, triggers on, 8 behavior
+slots, 2 platforms, 21 actors); the remainder is alignment and scratch the table does not
+itemise. Turning **everything** on (all components, Z axis, slope, 15 behavior slots, 8
+platforms) lands near **600 B** — the plugin's maximum — and stripping every optional
+component out lands near **200 B**.
 
-- **Default configuration** (Parent actors on, *delta* parenting mode, Z axis off, slope
-  off, triggers on, 8 behavior slots, 2 platforms, 21 actors): **≈ 371 B**.
-- **Everything enabled** (all components on, *delta* mode, Z axis on, slope on, 15
-  behavior slots, 8 platforms, 21 actors): **≈ 601 B** — the plugin's maximum WRAM
-  footprint.
-- **Leanest** (all optional components off, 8 slots, 21 actors): **≈ 200 B**.
-
-For reference, a stock GB Studio 4.3.0 project has roughly **850 B** of WRAM free, so even
-the maximum configuration fits, though it leaves little headroom — trim behavior slots,
-platforms, and unused components to reclaim space. Choosing the *static* or *velocity*
-parenting mode instead of *delta* also drops the per-actor position snapshot (84 B, or
-126 B with the Z axis). By far the biggest single lever, though, is **Max actors**: each
-slot you cut off the top frees a whole `actor_t` (60-71 B) plus the per-actor rows above.
-
-**ROM:** all of the plugin's code lives in banked ROM apart from the bank 0 figure below,
-and scales with which components are enabled — see [Engine Settings](#engine-settings).
-
-**SRAM:** not used. Save slots and cartridge requirements are unaffected.
+Even the maximum fits in a stock project's WRAM headroom, but it leaves very little room
+for anything else. Choosing the *static* or *velocity* parenting mode instead of *delta*
+drops the per-actor position snapshot (84 B, or 126 B with the Z axis). By far the biggest
+single lever, though, is **Max actors**: each slot you cut off the top frees a whole
+`actor_t` (60-71 B) plus the per-actor rows above.
 
 ---
 
@@ -778,32 +786,10 @@ runs out of.
 
 | | Bytes |
 |---|---|
-| Bank 0 used by this plugin | **+122** |
-| Bank 0 free with this plugin installed | **1,329** of 16,384 (92% used) |
+| Bank 0 used by this plugin | **0** |
 
-Everything else this plugin adds lives in banked ROM.
-
-| Module | This plugin | Stock engine | Bank 0 cost |
-|---|---|---|---|
-| `actor.c` | 993 | 871 | +122 |
-
-Modules that replace or patch a stock engine file only cost the *difference*:
-the stock version's bank 0 bytes were being spent anyway.
-
-<details><summary>How this was measured</summary>
-
-GB Studio 4.3.2, DMG target, default engine settings. Each module's bank 0
-contribution is the `A _HOME size` record that SDCC writes into its `.rel`
-object, summed over the engine sources this plugin provides. Stock sizes come
-from building projects whose only plugin ships no engine C, so every module in
-them is the untouched engine; two such builds were compared and agreed on all
-73 shared modules.
-
-The "free" figure is a stock project with this plugin and nothing else. Your
-own number will differ: other plugins, and any engine settings that change what
-the core compiles, move it independently of this plugin.
-
-</details>
+**This plugin costs nothing in bank 0.** Every one of its functions is compiled
+into a switchable ROM bank; nothing it adds is resident in bank 0.
 <!-- BANK0:END -->
 
 ## Changelog
