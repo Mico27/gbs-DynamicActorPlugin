@@ -1,15 +1,20 @@
 # gbs-DynamicActorPlugin
 
-**Version 4.3.0 — Requires GB Studio ≥ 4.3.0**
+**Version 4.3.0. Requires GB Studio 4.3.0 or newer.**
 
-Gives GB Studio actors always-on dynamic behaviors — gravity, velocity, tile collision,
-ledge detection, bouncing, and parent-actor carrying (moving platforms, followers) —
-that run every frame in the engine (no per-frame scripting cost). Behaviors are
-**designed in the IDE** by combining components in a single event, stored in RAM slots,
-and assigned to any number of actors.
+Gives actors physics that run by themselves: gravity, velocity, tile collision, ledge
+detection, bouncing, and being carried by another actor for moving platforms and
+followers. It all happens in the engine every frame, so it costs no scripting time.
 
-Works in every action scene type: **Platformer, Top Down, Adventure,
-Shoot 'Em Up, and Point and Click**. (Logo scenes have no actors and are not hooked.)
+That is how you get a Goomba that walks off ledges, a bouncing ball, a falling crate, a
+moving platform the player can ride, a bat that swoops, a homing missile and an enemy
+that chases you, without writing per-frame scripts for any of them.
+
+You build a behaviour in the editor by combining components in one event. It goes into a
+numbered slot, and any number of actors can share it.
+
+Works in **Platformer**, **Top Down**, **Adventure**, **Shoot 'Em Up** and **Point and
+Click** scenes. Logo scenes have no actors and are left alone.
 
 
 https://github.com/user-attachments/assets/cb91889a-e531-4a79-b456-66c876b27699
@@ -26,9 +31,10 @@ https://github.com/user-attachments/assets/e32d2233-d1c8-464a-ba14-fb5e5caad736
 3. [Engine Settings](#engine-settings)
 4. [Size Limits and Restrictions](#size-limits-and-restrictions)
 5. [Events Reference](#events-reference)
-6. [Memory Footprint](#memory-footprint)
-7. [Bank 0 (HOME) Usage](#bank-0-home-usage)
-8. [Changelog](#changelog)
+6. [FAQ](#faq)
+7. [Memory Footprint](#memory-footprint)
+8. [Bank 0 (HOME) Usage](#bank-0-home-usage)
+9. [Changelog](#changelog)
 
 ---
 
@@ -36,13 +42,13 @@ https://github.com/user-attachments/assets/e32d2233-d1c8-464a-ba14-fb5e5caad736
 
 ### Behavior slots
 
-Behavior definitions live in working RAM and are cleared on every scene load —
-define them in each scene's init script (put the Define events in a custom script
-to share them between scenes).
+Behaviour definitions live in memory and are cleared on every scene load, so define them
+in each scene's init script. Putting the Define events in a custom script shares them
+between scenes.
 
-Units: positions and velocities are in **subpixels** — 32 subpixels = 1 pixel.
-A velocity of 32 moves the actor 1 pixel per frame. *Bounciness* is 0-255,
-where 128 keeps reflects the full velocity and 255 reflects x2 the velocity.
+Positions and velocities are in **subpixels**, where 32 subpixels is one pixel. A velocity
+of 32 moves the actor one pixel per frame. **Bounciness** runs from 0 to 255, where 128
+keeps the full velocity and 255 doubles it.
 
 ### Presets
 
@@ -52,30 +58,30 @@ where 128 keeps reflects the full velocity and 255 reflects x2 the velocity.
 | Walker (turns at ledges) | Platformer | Same, plus turns around at ledges instead of falling |
 | Bouncing ball | Platformer | Gravity, bounces off walls, floor and ceiling with damping |
 | Falling object | Platformer | Gravity, vertical movement only |
-| Moving platform | Any | Moves by velocity and carries every actor (or the player) that touches it — auto-parents on contact, releases on separation |
+| Moving platform | Any | Moves by velocity and carries every actor, or the player, that touches it. It picks them up on contact and lets them go when they step off |
 | Wanderer | Top down / Adventure | Bounces around the room, facing its movement in 4 directions (set Bounciness 255) |
 | Slider | Any | No gravity, moves and turns at walls |
 | Reflector | Any | No gravity, bounces off everything (set Bounciness 255) |
 | Projectile | Shmup / any | Moves by velocity straight through walls (no tile collision) |
 
-Chasing, fleeing and homing are **not presets** — chase/flee is the waitable **Actor Chase
-Actor** event that steers a behavior's velocity toward or away from a target. Followers and
-attachments are done with **parent actors** (see below).
+Chasing, fleeing and homing are not presets. Chase and flee are the **Actor Chase Actor**
+event, which steers a behaviour's velocity towards or away from a target and waits.
+Followers and attachments are done with **parent actors**, described below.
 
 ### Custom components
 
-Choosing the **Custom** preset exposes the component checkboxes below. There is no
-per-behavior "move on X/Y" toggle — an actor always moves by its velocity on both axes
-(subject to the engine's *Move horizontally / Move vertically* compile components).
-Use **Lock position axes** to freeze behavior-driven movement on an axis for a slot.
+Choosing the **Custom** preset shows the component tickboxes below. There is no per-slot
+move on X or Y switch, because an actor always moves by its velocity on both axes, subject
+to the **Move horizontally** and **Move vertically** engine settings. Use **Lock position
+axes** to freeze movement on an axis for one slot.
 
 | Component | Effect |
 |---|---|
 | Gravity Y | Adds *Gravity* to Y velocity each frame, clamped to *Max fall speed* |
-| Gravity Z | Adds *Gravity* to Z velocity instead (topdown jump/height — needs *Topdown Z axis*) |
-| Tile collision | On by default. Untick to move through walls/floors (ghosts, flying pickups); turning, bouncing, ledge stop and landing are skipped too — gravity actors fall forever |
-| Collide with other actors | Off by default. On contact with another collidable actor (player excluded — the engine already handles it) the frame's movement is blocked and the actor turns/bounces per its *Turn at walls* / *Bounce* settings. Costs one overlap check per on-screen actor each frame |
-| Moving platform | Claims every actor this actor touches as a child (they inherit its movement) and releases them when they stop touching. Skips actors that already have a different parent and — if this actor has a collision group set — actors in a different group. Combine movement so the platform itself moves |
+| Gravity Z | Adds **Gravity** to the Z velocity instead, for a top-down jump. Needs **Topdown Z axis** |
+| Tile collision | On by default. Untick it for ghosts and flying pickups that pass through walls and floors. Turning, bouncing, ledge stops and landing are skipped too, so a gravity actor falls forever |
+| Collide with other actors | Off by default. On contact with another collidable actor, the player aside since the engine already handles that, the frame's movement is blocked and the actor turns or bounces according to its **Turn at walls** and **Bounce** settings. Costs one check per on-screen actor each frame |
+| Moving platform | Picks up every actor this one touches, so they move with it, and lets them go when they stop touching. It skips actors that already have another parent, and actors in a different collision group when this actor has one set. Give it movement of its own so the platform actually moves |
 | Turn at ledges | While grounded, ledges act like walls (smart ledge detection) |
 | Turn at walls | Wall hit reverses X velocity (unticked: stops instead) |
 | Bounce on floor/ceiling | Floor/ceiling hit reflects Y velocity scaled by *Bounciness* (unticked: stops) |
@@ -86,99 +92,90 @@ These options are shown for **every** behavior (preset or custom):
 
 | Option | Effect |
 |---|---|
-| Lock position axes | Freeze behavior-driven movement on any of X / Y / Z (or combinations) — e.g. a rail that only slides horizontally |
+| Lock position axes | Freeze movement on X, Y or Z, or a combination, for instance a rail that only slides sideways |
 | Lock direction axes | Stop the automatic animation from changing the horizontal and/or vertical facing |
 | Tile collision type | Collision model for this slot: *Origin point (fastest)*, *Triangle*, or *Bounding box* |
-| Tile Collision Override | Advanced. Changes which tile bits count as solid for this slot — see [Tile collision override](#tile-collision-override) |
+| Tile Collision Override | Advanced. Changes what counts as solid for this slot. See [Tile collision override](#tile-collision-override) |
 | Gravity | Acceleration in subpixels/frame added while airborne (default 8) |
 | Max fall speed | Terminal velocity in subpixels/frame (default 64) |
 | Bounciness | Energy kept per bounce, 0-255 (used with the Bounce components) |
-| Trigger … event flags | Enable the actor-event callbacks — see [Actor event callbacks](#actor-event-callbacks) |
-| Trigger other actors' On Hit / Activate triggers | Let the actor hurt actors or fire triggers — see [Triggering other actors and triggers](#triggering-other-actors-and-triggers) |
+| Trigger event flags | Turn on the scripts that run when something happens to the actor. See [Actor event callbacks](#actor-event-callbacks) |
+| Trigger other actors' On Hit, Activate triggers | Let the actor hurt other actors or set off triggers. See [Triggering other actors and triggers](#triggering-other-actors-and-triggers) |
 
-Different slots can use different collision models — give the fast *Origin point* model to
-swarms and the accurate *Bounding box* to the few actors that need it. Only the models
-enabled in engine settings are compiled into the ROM (see below).
+Different slots can use different collision models. Give the fast **Origin point** model to
+a swarm and the accurate **Bounding box** to the few actors that need it. Only the models
+you enable in the engine settings are built into the ROM.
 
 ### Tile collision override
 
-Off by default — tick **Enable tile collision override** in the engine settings to use it.
+Off by default. Tick **Enable tile collision override** in the engine settings to use it.
 While it is off, every tile collision test in this plugin compiles exactly as it did
-before the feature existed: no mask load, no override, no ROM, and nothing per actor per
-frame. The field is then ignored, and setting a behavior's override to a non-zero constant is
-reported as a compile error naming the setting rather than silently doing nothing.
+before the feature existed, costing no ROM and nothing per actor per frame. Setting a
+behaviour's override while it is off stops the build with a message naming the setting.
 
-Turning it on costs about **+156 B** of banked ROM and **+1 B** of WRAM — measured on
-`dynamic_actor.c`, 27 test sites, roughly 4 bytes each for one mask load plus the override.
-The [settings cost table](#what-each-engine-setting-costs) is generated by the memory
-measurement tool and does not list this row yet.
+Turning it on costs about **156 bytes** of banked ROM and **1 byte** of memory. The
+[settings cost table](#what-each-engine-setting-costs) does not list this row yet.
 
-Every tile collision test asks the same question: *does this tile carry the collision bit
-for the side I'm moving into?* **Tile Collision Override** replaces that mask outright
-when it is non-zero, so one behavior can react to a fixed set of tile bits regardless of
-which direction it is testing, without a second copy of the collision code. **0 is stock
-collision** — the mask tested is still whichever side the behavior is approaching from.
+Every collision test asks the same thing: does this tile block the side the actor is
+moving into? **Tile Collision Override** answers it differently when set to anything other
+than 0, so one behaviour can react to a fixed set of tile values whichever way it is
+moving. **0 is normal collision**, where the side being approached is what gets tested.
 
-The tile bits are top `1`, bottom `2`, left `4`, right `8`. Above those, `16`-`112` is a
-value space — `16` ladder, `32`-`112` the six slopes, the latter only meaningful with
-*Enable slope collision* on — and `128` is the one bit no engine code reads at all.
+The collision values are `1` top, `2` bottom, `4` left and `8` right. Above those, `16` to
+`112` is a range of meanings: `16` is a ladder and `32` to `112` are the six slopes, which
+only matter with **Enable slope collision** on. `128` is a value nothing in the engine
+reads.
 
-**Property bits (16 and above)** make any tile carrying them solid from every direction at
-once: `16` makes ladder tiles solid from every side for that behavior — a slime that
-can't cross a ladder, an enemy that treats a water tile as a wall while the player swims
-through it.
+**Values of 16 and above** make any tile carrying them solid from every direction at once.
+Setting `16` makes ladder tiles solid for that behaviour, so you get a slime that cannot
+cross a ladder, or an enemy that treats water as a wall while the player swims through it.
 
-**Direction bits (1-8)** replace the direction being tested rather than adding to it:
-setting `1` makes the behavior react only to a tile's floor bit, from whichever side it
-actually touches the tile — useful for a behavior that should only ever be stopped by
-ground, never by a wall or ceiling. Combining direction bits with property bits works the
-same way, bit by bit.
+**Values from 1 to 8** replace the direction being tested rather than adding to it.
+Setting `1` makes the behaviour react only to a tile's floor marking, from whichever side
+it touches, which suits something that should only ever be stopped by ground.
 
-One thing an override can never do is make an *empty* tile solid: a tile with no bits set
-matches no mask, whatever the value. Blank space stays passable.
+An override can never make an **empty** tile solid. A tile with nothing painted on it
+matches nothing, so blank space stays passable.
 
-The **player** has an equivalent of its own, the *Player tile collision mask XOR* engine
-field — but that one lives in **CollisionExPlugin** along with the collision tile
-palettes, not here. This plugin's field is per behavior slot, so each kind of actor can
-count different tiles as solid, independently of the player.
-Because it is an engine field, scripts can change it mid-scene with *Engine Field
-Update* — a phasing dash, a swim mode that walks over water tiles, a ghost form — and put
-it back to 0 afterwards.
+The **player** has its own version of this, **Player tile collision override**, which lives
+in **CollisionExPlugin** along with the collision paint swatches. This plugin's is per
+behaviour slot, so each kind of actor can count different tiles as solid, independently of
+the player. Because it is a setting, a script can change it mid-scene with **Engine Field
+Update**, for a phasing dash, a swim mode or a ghost form, and put it back to 0 afterwards.
 
-Two tests are deliberately left alone, so the override can't distort the geometry it isn't
-about: the *slope shape* resolution (which slope a tile is, once a slope was hit) and the
-*drop through a one-way platform* test.
+Two tests are deliberately left alone, so the override cannot distort geometry it is not
+about: working out which slope a tile is once a slope has been hit, and dropping through a
+one-way platform.
 
 ### Painting the extra collision values
 
-A tile collision override is only useful if the tile bits it tests can be painted, and the top half of
-the collision byte is mostly unreachable in the stock editor: only the Platformer palette
-offers anything above `0x0F`, and `0x80` could not be painted anywhere.
+An override is only useful if the values it tests can be painted, and most of the upper
+range is unreachable in the stock editor. Only the Platformer swatches offer anything
+above 15, and the highest value could not be painted anywhere.
 
-This plugin therefore declares the collision tile palettes itself, adding the bits each
-scene type leaves spare as **Extra** swatches — one per possible *value* of those bits:
+So this plugin adds a swatch for every value each scene type leaves unused:
 
 | Scene type | Spare bits | Extra swatches added |
 |---|---|---|
-| **Top Down** | `0x10 0x20 0x40 0x80` | 15: Extra 16 … 240 |
-| **Shmup** | `0x10 0x20 0x40 0x80` | the same 15 |
-| **Point and Click** | `0x10 0x20 0x40 0x80` | the same 15, plus the four direction bits |
-| **Platformer** | `0x80` | 1: Extra 128 — `0x10`-`0x70` is the stock ladder and slope value space |
-| **Adventure** | `0x20 0x40 0x80` | 7: Extra 32, 64, 96, 128, 160, 192, 224 |
-| **Logo** | — | *nothing — no actors, no projectiles, nothing reads a collision tile* |
+| **Top Down** | 16, 32, 64, 128 | 15: Extra 16 through 240 |
+| **Shmup** | 16, 32, 64, 128 | the same 15 |
+| **Point and Click** | 16, 32, 64, 128 | the same 15, plus the four directions |
+| **Platformer** | 128 | 1: Extra 128. 16 to 112 is the ladder and slope range |
+| **Adventure** | 32, 64, 128 | 7: Extra 32, 64, 96, 128, 160, 192, 224 |
+| **Logo** | none | nothing. No actors, no projectiles, nothing reads a collision tile |
 
-Ladder and the six slopes stay Platformer-only: they are a value space `platform.c` reads,
-not free bits. Each Extra swatch paints one exact value over the whole spare-bit space, so
-*Extra 48* is `0x10` **and** `0x20` in a single click.
+Ladder and the six slopes stay Platformer only, because they are a range of meanings the
+platformer code reads rather than free values. Each Extra swatch paints one exact value
+over the whole spare range, so **Extra 48** is 16 and 32 together in one click.
 
-**CollisionExPlugin declares the same palettes**, and so does DynamicProjectilePlugin. That is deliberate
-and safe: GB Studio applies a plugin's scene type override as a shallow replacement, so
-whichever loads last decides the palette — the three arrays are kept **byte-identical** so
-the result is the same in any combination. It also means this plugin needs none of the
-others installed to have its own override values paintable. If you edit one, edit all three.
+**CollisionExPlugin declares the same swatches**, and so does DynamicProjectilePlugin. That
+is deliberate and safe. Whichever loads last decides them, and all three are kept
+identical, so the result is the same in any combination. It also means this plugin needs
+none of the others installed to have its own values paintable. If you edit one, edit all
+three.
 
-For the full reference — the swatch schema, the collision byte layout, and why a tile
-carrying both a direction bit and an Extra value highlights only the direction — see
+For the full reference, including the collision value layout and why a tile carrying both a
+direction and an Extra value highlights only the direction, see
 [CollisionExPlugin](https://github.com/gb-studio-dev/gb-studio-plugins/tree/main/plugins/Mico27/CollisionExPlugin#painting-the-extra-collision-values).
 
 ### Parent actors (followers and moving platforms)
@@ -190,10 +187,10 @@ runs its own behavior physics (gravity/move/collision) on top. Two ways to set i
 - **Explicitly**: point the child at its parent with **Set Actor Parent Actor**
   (detach with **Clear Actor Parent Actor**). A follower, a sparkle pinned to a
   character, a rider that should stay attached regardless of distance.
-- **Automatically**: give the platform actor the **Moving platform** component (or
-  preset). It claims every actor it touches as a child and releases them when they
-  leave, so actors — or the player — can step onto it, be carried along, and still
-  walk/fall/collide normally on top of it. Works in every scene type.
+- **Automatically**: give the platform actor the **Moving platform** component or preset.
+  It picks up every actor it touches and lets them go when they leave, so actors and the
+  player can step onto it, ride it, and still walk, fall and collide normally on top of it.
+  Works in every scene type.
 
 #### Parenting mode (engine setting)
 
@@ -202,39 +199,35 @@ globally for the whole game. Pick the cheapest one that does what you need:
 
 | Mode | What it does | Cost |
 |---|---|---|
-| **Static parenting (Fast)** | The child is pinned at a fixed pixel offset from the parent every frame and runs **no other behavior code**. The offset is the child's own X/Y velocity read as a pixel offset (set it with *Set Actor X/Y Velocity*). Use for HUD pieces, a rigidly attached sparkle, a health bar over a boss | Cheapest — no physics, no tile collision |
-| **Inherit first parent velocity (Slower)** | The child is carried by its **direct parent's velocity** (tile-collision checked), then still runs its own behavior physics. Only tracks a parent that has a dynamic velocity — with one exception: **the player is followed by its position delta** (the plugin keeps a player-position snapshot), since the engine-controlled player has no velocity field. Any *other* non-dynamic parent won't be followed | One velocity read per child (a player parent adds a per-frame player snapshot) |
-| **Apply all parents positions delta (Slowest)** | The child is displaced by the **summed position change of its whole parent chain** since last frame (tile-collision checked), then still runs its own behavior physics. Follows **any** parent — including engine-moved ones like the player *and* dynamic moving platforms — because the carry is applied at the end of the frame (order-independent) | Walks the parent chain + an end-of-frame carry and position-snapshot pass per actor |
+| **Static parenting (Fast)** | The child sits at a fixed offset from the parent every frame and runs no other behaviour code. The offset is the child's own X and Y velocity read as a pixel offset, set with **Set Actor X/Y Velocity**. Use it for a health bar over a boss, a sparkle pinned to a character, or a piece of the display | Cheapest. No physics, no tile collision |
+| **Inherit first parent velocity (Slower)** | The child is carried by its direct parent's velocity, checked against tiles, and then runs its own physics. It only follows a parent that has a velocity of its own, with one exception: **the player is followed by how far it moved**, since the engine-controlled player has no velocity. Any other parent without a behaviour is not followed | One velocity read per child, plus a snapshot per frame when the parent is the player |
+| **Apply all parents positions delta (Slowest)** | The child is moved by how far its whole chain of parents moved since last frame, checked against tiles, and then runs its own physics. It follows **any** parent, including the player and moving platforms, because the carry happens at the end of the frame and so does not depend on order | Walks the parent chain, plus an end-of-frame carry and a position snapshot per actor |
 
-The default is **Apply all parents positions delta**, the most general (it is what the
-example project and the notes below assume).
+The default is **Apply all parents positions delta**, the most general, and what the
+example project and the notes below assume.
 
 Details (velocity/delta modes):
 
-- **The player works on both sides.** The engine-controlled player can ride a moving
-  platform, and can also *be* a parent: a parented actor follows the player with no
-  extra scripting (the Point n Click sparkle does exactly this). This works in **both**
-  *delta* mode (via the player's per-frame position delta) and *velocity* mode (which
-  special-cases a player parent to a position delta, since the player has no velocity
-  field). In *delta* mode any parent works this way; in *velocity* mode only the player
-  gets the position-delta treatment.
-- In *velocity* mode a non-dynamic parent *other than the player* moves its children
-  through its **velocity**, so such a scripted parent must move via a dynamic behavior
-  (or have its velocity set) for children to follow. *Delta* mode has no such
-  requirement — it tracks position change for every parent.
-- The inherited displacement is **tile-collision checked** in the parent's movement
-  direction: a moving platform cannot shove a rider or the player through walls —
-  the rider is blocked and the platform slides on without it. Untick the child
-  behavior's *Tile collision* option to carry through walls instead.
-- A *Moving platform* never steals children: actors that already have a different
-  parent are skipped, and if the platform has a collision group set it only claims
-  actors in the same group. **The player is the exception — a platform always picks
-  the player up regardless of its collision group.**
-- Enable **Platforms attach the player only** (engine setting) to restrict platform
-  auto-attach to the player — every other actor is ignored by platforms (but can still
-  be parented explicitly with *Set Actor Parent Actor*). Handy for a platformer where
-  only the player should ride platforms, and it skips the claim test on all other
-  actors.
+- **The player works on both sides.** It can ride a moving platform, and it can be a
+  parent, so an actor follows the player with no extra scripting. The Point and Click
+  sparkle does exactly this. It works in **delta** mode, which tracks how far every parent
+  moved, and in **velocity** mode, which makes an exception for the player since it has no
+  velocity of its own.
+- In **velocity** mode any parent other than the player carries its children through its
+  velocity, so a scripted parent must have a behaviour, or a velocity set, for children to
+  follow. **Delta** mode has no such requirement, since it tracks position change for every
+  parent.
+- The inherited movement is **checked against tiles** in the parent's direction, so a
+  moving platform cannot shove a rider or the player through a wall. The rider is stopped
+  and the platform slides on without it. Untick the child behaviour's **Tile collision**
+  option to carry through walls instead.
+- A **Moving platform** never steals children. It skips actors that already have another
+  parent, and with a collision group set it only picks up actors in the same group. **The
+  player is the exception, and is always picked up whatever its group.**
+- Turn on **Platforms attach the player only** to make platforms pick up the player and
+  nothing else. Other actors can still be parented by hand with **Set Actor Parent Actor**.
+  Useful in a platformer where only the player rides platforms, and it skips the check on
+  every other actor.
 - Claiming/releasing happens once per frame after all actors have moved, using the
   platform's final position, and a newly claimed rider starts inheriting movement the
   next frame. Only paused platforms and explicitly set parents never auto-release.
@@ -252,15 +245,13 @@ Enable the **Topdown Z axis** engine setting to give actors a **Z position and Z
   and the airborne pose.
 - Read and write height with **Get/Set actor z position** and **Get/Set actor z velocity**.
 
-This is how you build a top-down jump (hopping slime, thrown pot, Zelda-style leap)
-without a platformer scene. The Z fields cost 3 bytes of RAM per actor and are only
-compiled when the setting is on.
+This is how you build a top-down jump: a hopping slime, a thrown pot, a Zelda-style leap.
+The height fields cost 3 bytes per actor and are only built when the setting is on.
 
 ### Actor event callbacks
 
-A behavior can run a **script of your own** when certain engine events happen to the
-actor — a state change, a tile collision on any side, or entering a new tile. Wire it up
-in two places:
+A behaviour can run a **script of your own** when something happens to the actor: a state
+change, a collision on any side, or stepping onto a new tile. Set it up in two places:
 
 1. In **Define Actor Behavior**, tick the matching *Trigger … event* flag for the slot
    (*Trigger state change event*, *Trigger tile collision (top / right / bottom / left)
@@ -270,15 +261,14 @@ in two places:
    *State change*, *Tile collision (Top / Right / Bottom / Left / Any)*, *Tile enter*,
    *Actor activated*, *Actor deactivated*.
 
-Before the callback runs, the plugin fills in engine fields describing what happened, so
-the script can branch on them: **Event actor index** (`dynamic_actor_event_actor_idx`),
-**Event behavior index**, **Event state**, **Event tile collision** value, and **Event
-tile x / y**. Use these for footstep sounds on tile-enter, damage/landing reactions on a
-specific-side collision, or state-driven animation swaps — all without polling per frame.
+Before the script runs, the plugin fills in settings describing what happened, so the
+script can branch on them: **Event actor index**, **Event behavior index**, **Event
+state**, **Event tile collision** and **Event tile x** and **y**. Use them for footstep
+sounds on stepping onto a tile, damage or landing reactions on a particular side, or
+animation changes on a state change, with nothing checked per frame.
 
-Each group of slots has its own engine setting, and unticking one compiles that group
-out entirely — the dispatch disappears from the physics loop and the slots stop costing
-RAM:
+Each group of slots has its own engine setting, and turning one off leaves that group out
+of the build entirely, so it disappears from the physics loop and stops costing memory:
 
 | Setting | Slots it compiles |
 |---|---|
@@ -287,69 +277,63 @@ RAM:
 | *Events: Tile enter* | Tile enter |
 | *Events: Actor activated / deactivated* | Actor activated, Actor deactivated |
 
-Attaching a script to a slot whose setting is off is refused at compile time with a
-message naming the setting, rather than failing later or silently doing nothing.
+Attaching a script to a slot whose setting is off stops the build with a message naming
+the setting, rather than failing later or doing nothing quietly.
 
-The two tile groups share one dispatch helper, so switching off just one of them saves
-its own dispatch code but not the shared part — turning off **both** saves noticeably
-more than the sum of the two rows in
+The two tile groups share code, so turning off just one saves its own part but not the
+shared one. Turning off **both** saves noticeably more than the two rows added together in
 [What each engine setting costs](#what-each-engine-setting-costs).
 
 #### Tile enter grid
 
-*Tile enter* normally fires on every 8×8 tile the actor crosses. The **Tile enter grid**
-setting switches that to **16×16**, so it fires once per metatile instead — usually what
-you want in a 16px-grid game, and a quarter as many script launches.
+**Tile enter** normally fires on every 8 by 8 tile the actor crosses. The **Tile enter
+grid** setting switches that to 16 by 16, so it fires once per block instead. That is
+usually what a 16 pixel grid game wants, and it is a quarter as many script launches.
 
-Only the change detection is coarsened. The script still receives the real 8×8 tile the
-actor arrived on, so **Event tile x / y** and **Event tile collision** keep meaning
-exactly what they did before.
+Only the detection is coarsened. The script still receives the real 8 by 8 tile the actor
+arrived on, so **Event tile x** and **y** and **Event tile collision** mean what they
+always did.
 
 ### Actor activated / deactivated callbacks
 
-*Actor activated* and *Actor deactivated* are two extra slots of **Attach a Script to a
-Dynamic Actor Event**. Unlike the other callbacks they need no behavior flag and fire for
-**every** actor in the scene, whether or not it runs a dynamic behavior: the engine calls
-them from `activate_actor_impl()` / `deactivate_actor_impl()`, which covers the automatic
-deactivation that happens when an actor scrolls offscreen as well as manual Activate /
-Deactivate Actor events.
+**Actor activated** and **Actor deactivated** are two extra slots of **Attach a Script to a
+Dynamic Actor Event**. They need no behaviour flag and fire for **every** actor in the
+scene, whether or not it has a behaviour. That covers the automatic deactivation when an
+actor scrolls off screen as well as the Activate and Deactivate Actor events.
 
 **Event actor index** tells the script which actor changed. Points worth knowing:
 
-* The registrations are cleared by `dynamic_actor_init()` on every scene load, so attach
-  them from the scene's **On Init**.
-* The **player is never reported**. The engine activates it once per scene load - before
-  the callback table has been cleared - and never deactivates it afterwards, so skipping
-  it both closes that window and costs nothing.
-* Like every other dynamic actor callback, a slot runs one script at a time: if an actor
-  activates while the previous activation script is still running, that firing is skipped.
-* Turn the whole thing off with the *Events: Actor activated / deactivated* engine
-  setting; the plugin's `actor.c` then compiles as if the hooks were not there.
+* Attachments are cleared on every scene load, so attach them from the scene's **On Init**.
+* The **player is never reported**. It is activated once per scene load, before the table
+  has been cleared, and never deactivated afterwards, so skipping it closes that window and
+  costs nothing.
+* Like every other of these scripts, a slot runs one at a time. An actor activating while
+  the previous script is still running is skipped.
+* Turn the whole thing off with the **Events: Actor activated / deactivated** setting, and
+  the plugin's actor code compiles as if the hooks were not there.
 
 ### Triggering other actors and triggers
 
 By default only the **player** can set off an actor's On Hit script or a scene trigger.
 Two per-behavior options in **Define Actor Behavior** let a dynamic actor do it too.
 
-In both cases the triggering actor's index is written to the **Event actor index**
-engine field (`dynamic_actor_event_actor_idx`) right before the script runs, so the
-fired On Hit / trigger script can read it to find out which actor set it off. The field
-is reset to 0 at the start of every frame.
+In both cases the triggering actor's number is written to the **Event actor index**
+setting just before the script runs, so the On Hit or trigger script can read it to find
+out which actor set it off. It is reset to 0 at the start of every frame.
 
-- **Trigger other actors' On Hit on collision** — when an actor with this behavior
-  overlaps another collidable actor, it runs that actor's **On Hit** script, passing
-  **this actor's collision group** so the On Hit script can branch on who hit it — the
-  same way the engine passes an attacker's group to the player's hit script. The actor
-  must have a collision group set to deal hits (a group-less actor deals none). Only the
-  **first** overlapping actor is hit per frame, and that target won't be re-triggered
-  until its previous On Hit script finishes. The player is skipped (the engine already
-  handles player contact). Good for enemy-on-enemy damage, thrown objects, or projectiles
-  that share the actor pool. Requires the *Trigger other actors' On Hit* engine component.
-- **Activate triggers on enter/leave** — an actor with this behavior fires a trigger's
-  **On Enter** / **On Leave** scripts as it moves in and out of the trigger, just like
-  the player does. Each actor tracks its own current trigger (one byte of RAM per actor),
-  independent of the player. The player is skipped here (the engine drives its own
-  trigger activation). Requires the *Actors activate triggers* engine component.
+- **Trigger other actors' On Hit on collision.** An actor with this behaviour that overlaps
+  another collidable actor runs that actor's **On Hit** script, passing its own collision
+  group so the script can branch on who hit it, the same way the engine passes an
+  attacker's group to the player's hit script. The actor needs a collision group to deal
+  hits at all. Only the first overlapping actor is hit per frame, and that target is not
+  hit again until its previous On Hit script finishes. The player is skipped, since the
+  engine already handles contact with it. Good for enemy against enemy damage, thrown
+  objects, or projectiles sharing the actor pool. Needs the **Trigger other actors' On
+  Hit** engine setting.
+- **Activate triggers on enter and leave.** An actor with this behaviour fires a trigger's
+  **On Enter** and **On Leave** scripts as it moves in and out, just as the player does.
+  Each actor tracks its own current trigger, at one byte per actor. The player is skipped,
+  since the engine drives its own. Needs the **Actors activate triggers** engine setting.
 
 ---
 
@@ -362,7 +346,9 @@ is reset to 0 at the start of every frame.
 3. **Give actors velocity** with **Set Actor Velocity** (or the X/Y variants) and let the
    engine handle the rest.
 
-Compatibility variants are included so the plugin can coexist with other engine-file plugins. The matching variant is selected automatically when any combination of **ContinuousScenePlugin**, **ScreenScrollPlugin**, **MetaTilePlugin** and **SceneStackExPlugin** is also installed — no manual step needed.
+Compatibility variants ship for any combination of **ContinuousScenePlugin**,
+**ScreenScrollPlugin**, **MetaTilePlugin** and **SceneStackExPlugin**, and GB Studio picks
+the right one automatically.
 
 ---
 
@@ -376,55 +362,50 @@ Group **Dynamic actor**:
 | Collision model: Triangle | On | Compile the triangle collision model |
 | Collision model: Bounding box | On | Compile the bounding-box collision model |
 | Enable slope collision | Off | Slope tile support (needs slope collision tiles) |
-| Enable tile collision override | Off | Compiles the per-behavior *Tile collision override* of Define Actor Behavior. Off, every tile collision test in this plugin compiles as if the feature did not exist — see [Tile collision override](#tile-collision-override). The player's equivalent is in CollisionExPlugin |
+| Enable tile collision override | Off | Builds the per-behaviour **Tile collision override** of Define Actor Behavior. Off, every collision test compiles as if the feature did not exist. See [Tile collision override](#tile-collision-override). The player's version is in CollisionExPlugin |
 | Max actors | 21 | Slider (1-21). Size of the engine's `actors[]` array, player included. See [Max actors](#max-actors) |
-| Max behavior slots | 8 | Slider (1-15). Each slot costs 8 bytes of RAM. Capped at 15 — see [Behavior id and state share a byte](#behavior-id-and-state-share-a-byte) |
+| Max behavior slots | 8 | Slider, 1 to 15. Each slot costs 8 bytes of memory. The limit of 15 is explained in [Behavior id and state share a byte](#behavior-id-and-state-share-a-byte) |
 | Max moving platforms | 2 | Slider (1-8). How many *Moving platform* actors can claim/release riders per scene; each costs 11 bytes of RAM. Platforms past the limit still move but never pick up riders |
 | Topdown Z axis | Off | Enable actor Z position/velocity fields and apply gravity to Z instead of Y (topdown jump/height). See [Topdown Z axis](#topdown-z-axis) |
 | Platforms attach the player only | Off | When on, a *Moving platform* only auto-attaches the player on contact; other actors are ignored (they can still be parented explicitly). Also skips the per-frame claim test on every non-player actor. Only shown when *Parent actors* is enabled |
-| Parenting mode | Apply all parents positions delta | How a parented actor follows its parent (see [Parenting mode](#parenting-mode-engine-setting)): *Static parenting* (rigid offset, no physics, fastest), *Inherit first parent velocity* (carried by direct parent's velocity, runs own physics), or *Apply all parents positions delta* (summed chain delta, follows any parent incl. the player, runs own physics). Only shown when *Parent actors* is enabled |
+| Parenting mode | Apply all parents positions delta | How a child follows its parent. See [Parenting mode](#parenting-mode-engine-setting). Only shown when **Parent actors** is enabled |
 
-The collision model each behavior uses is picked **per behavior slot** in the Define
-Actor Behavior event; the three checkboxes above only control which models are
-compiled into the ROM. Uncheck the models none of your behaviors use to save ROM — see
-[Build error: bank size overflow](#build-error-bank-size-overflow) if the build runs
-out of bank space.
+The collision model is picked per behaviour slot in the Define Actor Behavior event. The
+three tickboxes above only decide which models go into the ROM. Untick the ones none of
+your behaviours use. See [Build error: bank size overflow](#build-error-bank-size-overflow)
+if the build runs out of bank space.
 
 ### Max actors
 
-GB Studio sizes its `actors[]` array once, at compile time, for the whole game — every
-slot costs a full `actor_t` of WRAM whether a scene uses it or not. Stock is 21: the
-player plus the 20 actors the editor allows in a single scene. With this plugin's
-per-actor fields an `actor_t` runs 60-71 bytes depending on which components are on, so
-the array alone is 1.2-1.5 KB.
+GB Studio sets aside room for its actors once, for the whole game, and every slot costs
+memory whether a scene uses it or not. The stock number is 21: the player plus the 20
+actors the editor allows in one scene. With this plugin's extra per-actor data each slot
+is 60 to 71 bytes, so the whole array is 1.2 to 1.5 KB.
 
-**Max actors** lowers that ceiling. A game whose busiest scene holds 8 actors can set it
-to 9 and hand back roughly 850 bytes of WRAM. A scene that does hold more actors than the
-limit still loads — the engine keeps the first ones and drops the rest — so pick the
-number from your most crowded scene, not your average one.
+**Max actors** lowers that. A game whose busiest scene holds 8 actors can set it to 9 and
+get roughly 850 bytes back. A scene holding more actors than the limit still loads, keeping
+the first ones and dropping the rest, so pick the number from your most crowded scene
+rather than your average one.
 
-Raising it above 21 has no effect worth having: the editor caps a scene at 20 actors, so
-the extra slots stay empty and only cost RAM.
+Raising it above 21 gains nothing, because the editor caps a scene at 20 actors and the
+extra slots stay empty.
 
 ### Behavior id and state share a byte
 
-Each actor's behavior id and behavior state live in the same byte of `actor_t`, four
-bits each. That is why **Max behavior slots** stops at 15, and why an actor state has to
-be **0-15**.
+An actor's behaviour slot and its state share one byte, half each. That is why **Max
+behavior slots** stops at 15 and why a state has to be between 0 and 15.
 
-The four states the plugin manages itself are paused (0), grounded (1), airborne Y (2)
-and airborne Z (3); **4 through 15 are free** for your own state machines. Only *Set
-Actor State* can reach them, and a value above 15 wraps around — *Wait For Actor State*
-wraps the value it compares the same way, so the two stay consistent.
+The plugin manages four states itself: paused is 0, grounded 1, airborne on Y is 2 and
+airborne on Z is 3. **4 through 15 are free** for state machines of your own. Only **Set
+Actor State** reaches them, and a value above 15 wraps around. **Wait For Actor State**
+wraps the same way, so the two stay consistent.
 
 ### Modular components
 
-Every physics/animation part of the engine is an independently compiled component.
-**All are enabled by default** (except *Topdown Z axis*, *Slope collision* and *Tile
-collision override*). Uncheck
-the ones your game never uses to strip that code out of the ROM entirely. For example, a
-game that only needs falling objects can keep *Gravity* + *Move vertically* and disable
-the rest.
+Every physics and animation part is built separately. **All are on by default**, apart from
+**Topdown Z axis**, **Slope collision** and **Tile collision override**. Untick the ones
+your game never uses to leave that code out of the ROM. A game that only needs falling
+objects can keep **Gravity** and **Move vertically** and turn off the rest.
 
 | Component setting | Removes when unchecked |
 |---|---|
@@ -434,13 +415,13 @@ the rest.
 | Component: Turn at ledges | Ledge/pit detection routine |
 | Component: Turn at walls | Wall-bounce reversal (actors stop at walls instead) |
 | Component: Bounce on floor/ceiling | Bounce physics |
-| Component: Parent actors / moving platforms | Parent-actor inheritance **and** the Moving platform component |
+| Component: Parent actors / moving platforms | Being carried by a parent, and the Moving platform component |
 | Component: Collide with other actors | Actor-vs-actor collision blocking |
 | Component: Trigger other actors' On Hit | Firing a collided actor's On Hit script on contact |
-| Component: Actors activate triggers | Actor-driven trigger On Enter/On Leave (also frees 1 byte/actor of RAM) |
+| Component: Actors activate triggers | Actors setting off a trigger's On Enter and On Leave. Also frees 1 byte per actor |
 | Component: Animation handling | Automatic face/idle/jump animation |
 
-The scripting natives are toggleable the same way — uncheck the ones no script in
+The events are switchable the same way. Untick the ones no script in
 your game uses:
 
 | VM setting | Removes when unchecked |
@@ -450,17 +431,17 @@ your game uses:
 | VM: Wait for actor state | The Wait For Actor State events |
 | VM motion: Chase actor | The Actor Chase Actor events |
 | VM motion: Move to position by velocity | The Actor Move To Position By Velocity events |
-| VM motion: Crawl step | The Actor Motion: Wall Crawl events. Also requires *Move horizontally* + *Move vertically* |
+| VM motion: Crawl step | The Actor Motion: Wall Crawl events. Also needs **Move horizontally** and **Move vertically** |
 | Tools: Get actor at point | The Get Actor Collision event |
 | Tools: Iterate actors in area | The Actor Iterate In Area event |
 | Tools: Get / Set extended actor properties | The Actor Get / Set Property (Extended) events |
 | Tools: Force trigger actor script | The Actor Trigger Script event |
 
 Notes:
-- Disabling a component only removes its **code**. Behavior flags that reference a
-  disabled component are simply ignored at runtime, so nothing crashes — the actor just
-  won't perform that part. Disabling a **VM setting** while an event that needs it is
-  still used in a script *will* fail at link time — remove the events first.
+- Turning off a component only removes its code. Behaviour flags referring to it are
+  ignored while the game runs, so nothing crashes. The actor simply does not do that part.
+  Turning off a **VM setting** while a script still uses the matching event does stop the
+  build, so remove those events first.
 - Gravity is only visible together with *Move vertically*.
 - *Turn at ledges* requires *Move horizontally*; *Bounce* requires *Move vertically*.
 
@@ -478,31 +459,29 @@ BankPack: ERROR! Area _CODE_, bank 255, size 17752 is too large for bank size 16
 ?ASlink-Error-<cannot open> : "...lcc61000.lk"
 ```
 
-This is **not** a bug — it means the compiled code of the file named in the error
-(here `dynamic_actor.o`) no longer fits in a single 16 KB ROM bank. This is usually
-caused by another plugin replacing the engine’s tile-lookup helper with a larger one,
-which pushes this plugin’s code over the bank limit. A single object
-file cannot be split across banks, so the fix is to compile less code into it by
-**unchecking settings you don't use** in Settings → Engine fields → *Dynamic actor*.
-The number in the error tells you how much you need to shave off — in the example
-above, `17752 - 16384 = 1368` bytes.
+This is not a bug. It means the code of the file named in the error no longer fits in a
+single 16 KB ROM bank. It usually happens when another plugin replaces one of the engine's
+helpers with a larger version, which pushes this plugin's code over the limit. One file
+cannot be split across banks, so the fix is to build less of it by **unticking settings you
+do not use** under **Settings**, then **Engine**, then **Dynamic actor**. The number in the
+error tells you how much to remove. In the example above that is 1,368 bytes.
 
 Check the **filename** in the error first, because different settings feed different
 object files:
 
-**If the error names `dynamic_actor.o`**, uncheck any of these (roughly largest saving
-first — pick the ones your game genuinely never uses):
+**If the error names `dynamic_actor.o`**, untick any of these, roughly largest saving
+first. Pick the ones your game genuinely never uses:
 
 | Setting | Why it's a good candidate |
 |---|---|
 | Enable slope collision | Off by default. Adds slope handling to *every* compiled collision model, so it is usually the single biggest win |
-| Enable tile collision override | Off by default. Adds a mask load and an override to every collision test in the plugin *and* in the scene type code |
-| Collision model: Triangle / Bounding box / Origin point | Each model is a separate set of routines. Most games only use one — uncheck the other two |
+| Enable tile collision override | Off by default. Adds an extra step to every collision test in the plugin and in the scene type code |
+| Collision model: Triangle / Bounding box / Origin point | Each model is a separate set of code. Most games use only one, so untick the other two |
 | Topdown Z axis | Off by default. Adds a Z axis to movement, gravity and bounce throughout |
 | Component: Parent actors / moving platforms | Large: parenting chain + platform claim/release |
 | Component: Turn at ledges | Ledge/pit detection routines |
-| Component: Move horizontally / vertically | Only if your game truly moves on one axis |
-| Component: Bounce on floor/ceiling | Bounce physics, including the 32-bit damping math |
+| Component: Move horizontally / vertically | Only if your game really moves on one axis |
+| Component: Bounce on floor/ceiling | Bounce physics, including its damping arithmetic |
 | Events: Tile collision | Removes the callback dispatch from every collision site in the physics loop |
 | VM: Wait for collision | Its detection loop is part of the same object file |
 | VM motion: Crawl step | Its wall-crawl routine is part of the same object file |
@@ -510,25 +489,23 @@ first — pick the ones your game genuinely never uses):
 For the exact byte figure of every setting, see
 [What each engine setting costs](#what-each-engine-setting-costs).
 
-Remember that unchecking a **VM setting** while a script still uses the matching event
-fails at link time — delete those events first. Unchecking a **component** is always
-safe: behavior flags referencing it are just ignored at runtime.
+Remember that unticking a **VM setting** while a script still uses the matching event
+stops the build, so delete those events first. Unticking a **component** is always safe,
+because behaviour flags referring to it are ignored.
 
 ### Performance notes
 
 - One flag-driven update pass over the **active** actor list only (off-screen actors are
   already excluded by the engine's activation system).
-- Actors with no behavior and no parent cost two byte-compares and a pointer test per
-  frame — everything else (behavior lookup, tile math, flags) is only loaded after that
-  early-out.
+- An actor with no behaviour and no parent costs two comparisons and a pointer test per
+  frame. Everything else is only reached after that.
 - Collision cost scales with the behavior's collision type: origin point does 1-2
   collision tile reads per moving actor per frame.
 - Moving platforms don't scan the actor list themselves: each platform caches its box
   once per frame, and a single end-of-frame pass claims/releases riders against those
   cached boxes (parented actors are only tested against their own parent's box).
-- Scenes that never define a *Moving platform* behavior and never set a parent skip the
-  entire end-of-frame parenting pass (claiming + position snapshots) — the parent
-  component then costs one flag test per frame.
+- A scene that never defines a **Moving platform** behaviour and never sets a parent skips
+  the whole end-of-frame pass, so the parent component costs one test per frame.
 - Actors cache their own list index, so the runtime never has to compute it. That
   matters most for *Actors activate triggers*, which needs the index for every
   flagged actor on every frame.
@@ -553,148 +530,214 @@ safe: behavior flags referencing it are just ignored at runtime.
 | Get Actor Collision | Find the first collidable actor at a pixel position (index, or -1 for none) |
 | Attach a Script to a Dynamic Actor Event | Register a script to run when a behavior's state-change / tile-collision / tile-enter event fires |
 | Remove a Script from a Dynamic Actor Event | Clear an attached script slot |
-| Actor Iterate In Area | Run a script once per actor inside a rectangular area (tiles or pixels, anchored to the scene or to the visible screen, origin or bounding box, optionally skipping inactive actors) |
-| Actor Get Property (Extended) | Read an actor field no stock event exposes: collision group and its extra flags, raw flags, active / hidden / pinned / persistent / disabled, animation state, tick and frame range, base and reserved tiles, bounds, script handles |
-| Actor Set Property (Extended) | Write the same fields. The active flag is preserved - use the stock Activate / Deactivate Actor events for it |
+| Actor Iterate In Area | Run a script once per actor inside a rectangle, in tiles or pixels, measured from the scene or the screen, testing the actor's origin or its whole box, optionally skipping inactive actors |
+| Actor Get Property (Extended) | Read an actor property no stock event exposes: collision group and its extra flags, the raw flags, active, hidden, pinned, persistent and disabled, animation state, tick and frame range, base and reserved tiles, bounds, and script handles |
+| Actor Set Property (Extended) | Write the same properties. The active flag is left alone, so use the stock Activate and Deactivate Actor events for it |
 | Actor Trigger Script | Force an actor's On Interact, On Hit (per collision group) or On Update script to run |
 
 All numeric event inputs accept variables and expressions, so behavior parameters and
 velocities can be driven by game state at runtime.
 
-Many events also have a **By Index** variant that takes a raw actor index (script value)
-instead of an actor picker, for addressing actors dynamically (e.g. pool actors spawned
-via the [SpawnPoolActorPlugin](https://github.com/Mico27/gbs-SpawnPoolActorPlugin)): *Set/Get Behavior*, *Set Velocity*, *Set/Get X/Y Velocity*,
-*Set/Get State*, *Set Parent Actor*, *Wait For Actor Collision*, *Actor Get/Set Property
-(Extended)*, and *Actor Trigger Script*.
+Many events also have a **By Index** version that takes the actor as a number rather than
+picking it from the scene, for actors worked out while the game runs, such as those spawned
+by the [SpawnPoolActorPlugin](https://github.com/Mico27/gbs-SpawnPoolActorPlugin): Set and
+Get Behavior, Set Velocity, Set and Get X and Y Velocity, Set and Get State, Set Parent
+Actor, Wait For Actor Collision, Actor Get and Set Property (Extended), and Actor Trigger
+Script.
 
 ### Motion library events
 
-A library of ready-made movement patterns built on top of the behavior system. Each
-event drives an actor's velocity over time (with waits in between), so they are meant
-to run in a script that is allowed to wait: an actor's **update script**, a scene
-**On Init** thread, or any looping script. Except where noted, one event = **one cycle
-of the pattern** — put it inside a *Loop* event to repeat it forever, or chain different
-motion events after another to build custom sequential movement. The actor still needs a
-behavior assigned; these events only steer velocities, and the behavior applies them with
-collision, gravity and animation. "Move X / Y" in the table means the actor is free to
-move on that axis (the default — the engine move component is compiled and the axis isn't
-locked by the behavior).
+A library of ready-made movement patterns built on the behaviour system. Each one drives an
+actor's velocity over time with waits in between, so they belong in a script that is free
+to wait: an actor's **update script**, a scene's **On Init**, or any looping script. Except
+where noted, one event is one cycle of the pattern. Put it in a **Loop** to repeat it
+forever, or chain motion events to build a sequence.
 
-All velocities are in subpixels per frame, **32 subpixels = 1 pixel/frame**, engine
-range **±127** (≈4 px/frame). The wave events automatically scale their pattern down
-to the fastest wave that fits that range.
+The actor still needs a behaviour. These events only steer velocities, and the behaviour
+applies them with collision, gravity and animation. "Move X" and "Move Y" in the table mean
+the actor is free to move on that axis, which is the default.
+
+All velocities are in subpixels per frame, where 32 is one pixel per frame, and the range
+is 127 either way, about 4 pixels per frame. The wave events scale their pattern down to
+the fastest wave that fits.
 
 | Event | Pattern | Behavior needed |
 |---|---|---|
-| Actor Chase Actor | Waitable chase **or flee**: steer toward/away from a target actor at the actor's own movement speed. With gravity only the horizontal axis is steered (ground pursuer), otherwise both axes (top down / flying). *Stop range* completes the event near/far from the target (0 = run forever); *Target refresh interval* trades accuracy for CPU | Move on the steered axes |
-| Actor Move To Position By Velocity | Waitable move to a destination driven by behavior velocity — like *Actor Move To*, but with physics. Axis order or diagonal, optional *Direct to point* angle steering for smooth non-45° diagonals, *Relative* targets with unit snapping, *Cancel on collision* to give up when blocked | Move X / Move Y |
-| Actor Motion: Sine Wave | Smooth oscillation on one axis (floaters, wavy flyers). Set the other axis' velocity separately for a serpentine course | Move X / Move Y |
-| Actor Motion: Circle / Arc | Full circles or partial arcs (orbiters, loop-the-loop, u-turns) | Move X + Move Y (usually tile collision off) |
-| Actor Motion: Bezier | Follow a quadratic (3-point) or cubic (4-point) Bezier curve baked into the script at compile time — control points in pixels relative to the start. *Cycles* and *Stop at end* like the wave events | Move X + Move Y |
-| Actor Motion: Swoop | Eased dive-then-climb on Y (bat/keese dive; combine with an X velocity to swoop while flying) | Move Y, no gravity |
-| Actor Motion: Charge At Target | Wait until row/column-aligned with a target, dash at it, stop on impact (optionally at ledges / other actors) | Move on the dash axis |
-| Actor Motion: Wall Crawl | Crawl along walls/ceilings/floors and wrap around corners, Zelda-Spark style (right- or left-hand wall follower, runs forever). Fully solid tiles count as wall, map borders included | Move X + Move Y, tile collision off |
+| Actor Chase Actor | Chase or flee, waiting until done. Steers towards or away from a target at the actor's own movement speed. With gravity only the horizontal axis is steered, giving a ground pursuer, and without it both axes are, for top down or flying. **Stop range** ends the event near or far from the target, and 0 runs forever. **Target refresh interval** trades accuracy for speed | Move on the steered axes |
+| Actor Move To Position By Velocity | Move to a destination using behaviour velocity, waiting until done. It is **Actor Move To** with physics. Choose axis order or diagonal, **Direct to point** for smooth angles other than 45 degrees, **Relative** targets with unit snapping, and **Cancel on collision** to give up when blocked | Move X, Move Y |
+| Actor Motion: Sine Wave | Smooth oscillation on one axis, for floaters and wavy flyers. Set the other axis separately for a winding course | Move X, Move Y |
+| Actor Motion: Circle / Arc | Full circles or partial arcs, for orbiters, loops and u-turns | Move X and Move Y, usually with tile collision off |
+| Actor Motion: Bezier | Follow a curve set by three or four control points, given in pixels relative to the start and baked into the script during the build. **Cycles** and **Stop at end** work as they do on the wave events | Move X and Move Y |
+| Actor Motion: Swoop | An eased dive and climb on Y, as a bat does. Add an X velocity to swoop while flying | Move Y, no gravity |
+| Actor Motion: Charge At Target | Wait until lined up with a target, dash at it, and stop on impact, optionally at ledges or other actors too | Move on the dash axis |
+| Actor Motion: Wall Crawl | Crawl along walls, ceilings and floors and round corners, the way a Zelda spark does, following the wall on the left or the right, forever. Fully solid tiles count as wall, including the map's edges | Move X and Move Y, tile collision off |
 
 ### Wait events
 
 | Event | Blocks until |
 |---|---|
-| Wait For Actor In Range | Another actor is inside (or outside) an X/Y pixel range — the generic proximity trigger |
-| Wait For Actor State | The actor is grounded / airborne / paused (e.g. wait for landing — needs a gravity behavior) |
-| Wait For Actor Collision | The actor hits a wall, floor/ceiling, pit or another actor (needs matching move components) |
+| Wait For Actor In Range | Another actor comes inside, or goes outside, a pixel range. The general purpose proximity check |
+| Wait For Actor State | The actor is grounded, airborne or paused. Waiting for a landing needs a gravity behaviour |
+| Wait For Actor Collision | The actor hits a wall, a floor, a ceiling, a pit or another actor. Needs the matching move components |
 
 Notes:
 
-- **Sine / Circle / Swoop / Bezier** bake a quantized velocity table into the script at
-  compile time, so their shape fields (amplitude, period, radius, control points…) are
-  fixed numbers, not variables. The tables are drift-corrected: a full cycle displaces
-  the actor by exactly zero, so they can loop forever without wandering off. Script size
-  grows with `period / update interval` (capped at 64 velocity steps per cycle).
-- **Sine / Circle / Bezier** have a *Cycles* field (0 = repeat forever inside the event)
-  and a *Stop at end* checkbox — untick it to chain seamlessly into the next motion event
-  without a velocity hiccup.
-- The runtime events (**Chase, Move To Position, Charge**, the **Waits**) poll each frame,
-  so they cost one native call per frame per waiting actor at most.
+- **Sine, Circle, Swoop and Bezier** bake their movement into the script during the build,
+  so their shape fields, such as amplitude, period, radius and control points, are fixed
+  numbers rather than variables. A full cycle moves the actor by exactly zero, so they can
+  loop forever without drifting. Script size grows with the period divided by the update
+  interval, up to 64 steps per cycle.
+- **Sine, Circle and Bezier** have a **Cycles** field, where 0 repeats forever inside the
+  event, and a **Stop at end** tickbox. Untick it to run straight into the next motion
+  event without a stutter.
+- **Chase**, **Move To Position**, **Charge** and the **Wait** events check every frame, so
+  they cost at most one call per frame per waiting actor.
 - **Wall Crawl** moves in 8px cell steps; its speed is snapped to 1/2/4/8/16/32/64 so
   turn decisions always happen exactly on cell boundaries. Place the crawler on an
   8px-aligned tile next to a wall (tile coordinates in the editor are always aligned).
   With no wall in reach it walks in a small circle until it finds one.
-- **Chase** and **Move To Position By Velocity** move at the actor's **movement speed**
-  (the standard actor speed setting) — change it with the stock *Actor Set Movement
-  Speed* event.
+- **Chase** and **Move To Position By Velocity** move at the actor's **movement speed**,
+  the standard actor setting. Change it with the stock **Actor Set Movement Speed** event.
 
 Recipe examples (update script of the enemy, everything inside a Loop event):
 
-- **Patrolling guard with pauses**: Set X Velocity → Wait For Actor Collision
-  (horizontal + pit) → Set X Velocity 0 → Wait 30 → repeat with opposite sign
-  (or just use walker behavior + *Turn at walls* for the no-pause version).
-- **Ground chaser / fleer**: behavior = walker (gravity) or slider (top down);
-  update script = *Actor Chase Actor* with stop range 0.
-- **Keese / crow swoop**: behavior = Move X + Move Y, tile collision off; loop
-  { Wait For Actor In Range → Set X Velocity toward player → Swoop → Set X Velocity 0 }.
-- **Spiked-beetle charger**: behavior = Move X (+ ledge stop); loop
-  { Charge At Target (horizontal) → Wait 60 }.
-- **Sinusoidal shmup enemy**: behavior = projectile preset; Set X Velocity -24, then
-  Sine Wave on Y, cycles 0.
-- **Spark / wall hugger (Zelda dungeons)**: behavior = Move X + Move Y, tile collision
-  off; update script = just the Wall Crawl event.
-- **Top-down hop**: enable *Topdown Z axis*; behavior = Gravity Z + Bounce on z ground;
-  loop { Set Z Velocity (up) → Wait For Actor State: grounded → Wait }.
+- **Patrolling guard with pauses**: Set X Velocity, Wait For Actor Collision on horizontal
+  and pit, Set X Velocity 0, Wait 30, then repeat with the opposite sign. For the version
+  without pauses, the walker behaviour with **Turn at walls** is enough.
+- **Ground chaser or fleer**: the walker behaviour with gravity, or the slider in top down,
+  with **Actor Chase Actor** and stop range 0 in the update script.
+- **Bat or crow swoop**: behaviour of Move X and Move Y with tile collision off, looping
+  Wait For Actor In Range, Set X Velocity towards the player, Swoop, Set X Velocity 0.
+- **Charging enemy**: behaviour of Move X with ledge stop, looping Charge At Target on the
+  horizontal, then Wait 60.
+- **Weaving shooter enemy**: the projectile preset, Set X Velocity to -24, then Sine Wave
+  on Y with cycles 0.
+- **Wall hugging spark**: behaviour of Move X and Move Y with tile collision off, and just
+  the Wall Crawl event in the update script.
+- **Top-down hop**: turn on **Topdown Z axis**, use Gravity Z with Bounce on z ground, and
+  loop Set Z Velocity upward, Wait For Actor State grounded, then Wait.
+
+---
+
+## FAQ
+
+**How do I make an enemy that walks back and forth and turns at ledges?**
+Define a behaviour with the **Walker (turns at ledges)** preset, assign it with **Set Actor
+Behavior**, and give the actor an X velocity. Nothing else is needed.
+
+**How do I make a moving platform the player can ride?**
+Use the **Moving platform** preset and give it a velocity. It picks up anything that stands on it,
+including the player, and lets go when they step off.
+
+**How do I make an enemy chase the player?**
+Assign a walker or slider behaviour, then put **Actor Chase Actor** in the enemy's update script
+with the player as the target and a stop range of 0.
+
+**How do I make an actor follow the player around?**
+Point it at the player with **Set Actor Parent Actor**. It then moves with the player and still
+runs its own physics on top.
+
+**How do I make a top-down jump?**
+Turn on **Topdown Z axis**, give the actor Gravity Z and Bounce on z ground, and set its Z velocity
+upward to start the hop.
+
+**How do I make a projectile that flies through walls?**
+Use the **Projectile** preset, or untick **Tile collision** on a custom behaviour.
+
+**Do I need to write per-frame scripts for any of this?**
+No. Behaviours run in the engine every frame. Scripts only set them up and change velocities.
+
+**My actor falls forever.**
+Its behaviour has gravity but no tile collision, so nothing stops it. Tick **Tile collision**.
+
+**Can several actors share one behaviour?**
+Yes, and that is the point of slots. Define it once and assign it to as many actors as you like.
+Eight slots by default, up to 15.
+
+**My behaviours vanish after a scene change.**
+Definitions are cleared on every scene load. Define them in each scene's init script, or put the
+Define events in a custom script and call it from every scene.
+
+**My build failed with a bank size error.**
+The plugin's code no longer fits in one ROM bank. Untick the settings you do not use under
+**Settings**, then **Engine**, then **Dynamic actor**. See
+[Build error: bank size overflow](#build-error-bank-size-overflow).
+
+**The plugin uses a lot of memory. How do I cut it down?**
+Lower **Max actors** to the size of your busiest scene, which is by far the biggest saving. Then
+switch off components you do not use, and choose a cheaper parenting mode.
+
+**How do I run a script when an actor lands or hits a wall?**
+Tick the matching trigger flag on the behaviour, then use **Attach a Script to a Dynamic Actor
+Event** to register the script.
+
+**How do I make one enemy damage another?**
+Tick **Trigger other actors' On Hit on collision** on its behaviour and give it a collision group.
+It then runs the other actor's On Hit script on contact.
+
+**Can an actor set off a trigger, like the player does?**
+Yes. Tick **Activate triggers on enter/leave** on its behaviour.
+
+**Can I use these with actors spawned while the game runs?**
+Yes. Most events have a **By Index** version that takes the actor as a number, which pairs with
+the SpawnPoolActor plugin.
+
+**Does it work with the MetaTile, ContinuousScene or ScreenScroll plugins?**
+Yes, in any combination, including SceneStackEx. GB Studio picks the right variant automatically.
 
 ---
 
 <!-- SETTINGCOST:BEGIN -->
 ### What each engine setting costs
 
-Every setting here changes what gets compiled. Figures are what you **get back by
-turning the setting off**; rows marked *off by default* show what turning it **on**
-costs instead, and sliders show the cost per step. A dash means that budget does not
-move.
+Each setting changes what gets compiled. Figures are what you **get back by turning
+the setting off**. Rows marked *off by default* show what turning it **on** costs, and
+sliders show the cost per step. "none" means that budget does not move.
 
 | Setting | Bank 0 | WRAM | Banked ROM |
 |---|---|---|---|
-| Collision model: Origin point | — | — | **1,574 B** |
-| Collision model: Triangle | — | — | **1,779 B** |
-| Collision model: Bounding box | — | — | **1,976 B** |
-| Enable slope collision *(off by default — cost of turning it on)* | — | +1 B | +1,629 B |
-| Enable tile collision override *(off by default — cost of turning it on)* | — | +1 B | +504 B |
-| Max actors *(slider 1–21, default 21)* | — | 67 B/step | 31.45 B/step |
-| Max behavior slots *(slider 1–15, default 8)* | — | 8 B/step | — |
-| Max moving platforms *(slider 1–8, default 2)* | — | 11 B/step | — |
-| Component: Gravity | — | — | **308 B** |
-| Topdown Z axis *(off by default — cost of turning it on)* | +91 B | +107 B | +1,167 B |
-| Component: Move horizontally | — | — | **5,735 B** |
-| Component: Move vertically | — | — | **4,329 B** |
-| Component: Turn at ledges | — | — | **1,947 B** |
-| Component: Turn at walls | — | — | **54 B** |
-| Component: Bounce on floor/ceiling | — | — | **208 B** |
-| Component: Parent actors / moving platforms | — | **150 B** | **2,101 B** |
-| Parenting mode → *Static parenting (Fast)* | — | −84 B | −412 B |
-| Parenting mode → *Inherit first parent velocity (Slower)* | — | −80 B | −158 B |
-| Platforms attach the player only *(off by default — cost of turning it on)* | — | — | +25 B |
-| Component: Collide with other actors | — | — | **1,111 B** |
-| Component: Trigger other actors' On Hit | — | — | **706 B** |
-| Component: Actors activate triggers | — | **21 B** | **505 B** |
-| Component: Animation handling | — | — | **419 B** |
-| Events: Actor state changed | — | — | **131 B** |
-| Events: Tile collision | — | — | **776 B** |
-| Events: Tile enter | — | — | **118 B** |
-| Tile enter grid → *16x16 tiles* | — | — | +8 B |
-| Events: Actor activated / deactivated | — | **10 B** | **193 B** |
-| Tools: Iterate actors in area | — | — | **884 B** |
-| Tools: Get / Set extended actor properties | — | — | **1,432 B** |
-| Tools: Force trigger actor script | — | — | **395 B** |
-| Tools: Get actor at point | — | — | **376 B** |
-| VM: Wait for collision | — | — | **1,142 B** |
-| VM: Wait for actor in range | — | — | **431 B** |
-| VM: Wait for actor state | — | — | **134 B** |
-| VM motion: Chase actor | — | — | **855 B** |
-| VM motion: Move to position by velocity | — | — | **2,309 B** |
-| VM motion: Crawl step | — | — | **2,268 B** |
+| Collision model: Origin point | none | none | **1,574 B** |
+| Collision model: Triangle | none | none | **1,779 B** |
+| Collision model: Bounding box | none | none | **1,976 B** |
+| Enable slope collision *(off by default, so this is the cost of turning it on)* | none | +1 B | +1,629 B |
+| Enable tile collision override *(off by default, so this is the cost of turning it on)* | none | +1 B | +504 B |
+| Max actors *(slider 1–21, default 21)* | none | 67 B/step | 31.45 B/step |
+| Max behavior slots *(slider 1–15, default 8)* | none | 8 B/step | none |
+| Max moving platforms *(slider 1–8, default 2)* | none | 11 B/step | none |
+| Component: Gravity | none | none | **308 B** |
+| Topdown Z axis *(off by default, so this is the cost of turning it on)* | +91 B | +107 B | +1,167 B |
+| Component: Move horizontally | none | none | **5,735 B** |
+| Component: Move vertically | none | none | **4,329 B** |
+| Component: Turn at ledges | none | none | **1,947 B** |
+| Component: Turn at walls | none | none | **54 B** |
+| Component: Bounce on floor/ceiling | none | none | **208 B** |
+| Component: Parent actors / moving platforms | none | **150 B** | **2,101 B** |
+| Parenting mode → *Static parenting (Fast)* | none | -84 B | -412 B |
+| Parenting mode → *Inherit first parent velocity (Slower)* | none | -80 B | -158 B |
+| Platforms attach the player only *(off by default, so this is the cost of turning it on)* | none | none | +25 B |
+| Component: Collide with other actors | none | none | **1,111 B** |
+| Component: Trigger other actors' On Hit | none | none | **706 B** |
+| Component: Actors activate triggers | none | **21 B** | **505 B** |
+| Component: Animation handling | none | none | **419 B** |
+| Events: Actor state changed | none | none | **131 B** |
+| Events: Tile collision | none | none | **776 B** |
+| Events: Tile enter | none | none | **118 B** |
+| Tile enter grid → *16x16 tiles* | none | none | +8 B |
+| Events: Actor activated / deactivated | none | **10 B** | **193 B** |
+| Tools: Iterate actors in area | none | none | **884 B** |
+| Tools: Get / Set extended actor properties | none | none | **1,432 B** |
+| Tools: Force trigger actor script | none | none | **395 B** |
+| Tools: Get actor at point | none | none | **376 B** |
+| VM: Wait for collision | none | none | **1,142 B** |
+| VM: Wait for actor in range | none | none | **431 B** |
+| VM: Wait for actor state | none | none | **134 B** |
+| VM motion: Chase actor | none | none | **855 B** |
+| VM motion: Move to position by velocity | none | none | **2,309 B** |
+| VM motion: Crawl step | none | none | **2,268 B** |
 
-Turning off every on-by-default switch above frees **181 B** of WRAM, **34,196 B** of banked ROM — the full
-span between this plugin at its fullest and stripped to nothing. Treat it as a
-ceiling rather than a recipe: you keep whatever your game actually uses.
+Turning off every on-by-default switch above frees **181 B** of WRAM, **34,196 B** of banked ROM. That is the
+span between the plugin at its fullest and stripped to nothing, so treat it as a
+ceiling. You keep whatever your game actually uses.
 
 - **Max actors**: going from 1 to 21 moves WRAM by +1,340 B, banked ROM by +629 B.
 - **Max behavior slots**: going from 1 to 15 moves WRAM by +112 B.
@@ -706,24 +749,22 @@ ceiling rather than a recipe: you keep whatever your game actually uses.
 
 <details><summary>How these were measured</summary>
 
-GB Studio 4.3.0-e1. This plugin's `engine/src/**/*.c` was compiled with the
-toolchain and flags GB Studio itself uses (`lcc -msm83:gb -Wf--max-allocs-per-node 3000
--DHUGE_TRACKER -DRUMBLE_ENABLE=0x08u`) against a merged include tree, and the SDCC object
-files' area records were read: `_HOME` is bank 0, `_DATA`/`_INITIALIZED`/`_BSS` are WRAM,
-and `_CODE*`/`_CONST`/`_LIT`/`_INITIALIZER` are banked ROM.
+GB Studio 4.3.0-e1. This plugin's engine code was compiled with the toolchain and
+flags GB Studio itself uses, and the size of each part of the result was read back and
+sorted into the three budgets: the fixed bank 0, work RAM, and switchable ROM banks.
 
 Two caveats. Only this plugin's own engine sources are measured, so a setting that also
-changes a struct shared with stock engine files can move a few more bytes in files the
-plugin does not ship. And each setting is toggled on its own: a handful measure slightly
-*negative* because enabling their code lets the compiler drop a fallback path elsewhere,
-and settings that gate other settings only show their own contribution.
+changes a shared data structure can move a few more bytes elsewhere. And each setting is
+toggled on its own, so a few measure slightly *negative* when enabling their code lets
+the compiler drop a fallback path, and a setting that gates other settings shows only
+its own contribution.
 
 </details>
 <!-- SETTINGCOST:END -->
 
 ## Memory Footprint
 
-Measured against the stock GB Studio **4.3.0-e1** engine by `measure_plugin_memory.js` (per-file SDCC compile with GB Studio's own build flags, at default engine settings; report of 2026-08-13). Figures are this plugin's *delta* versus stock — a file that replaces a stock engine file counts only the difference, which is why a plugin can come out negative. Using the plugin's events additionally compiles a few bytes of GBVM script per call into your project's script banks, on top of the fixed cost below.
+Measured against the stock GB Studio **4.3.0-e1** engine at default engine settings, report of 2026-08-13. Figures are the difference against a stock project: a file that replaces a stock engine file counts only the change, which is why a plugin can come out negative. Each event you use also compiles a few bytes of script into your project, on top of the fixed cost below.
 
 | Budget | Cost |
 |---|---|
@@ -731,65 +772,63 @@ Measured against the stock GB Studio **4.3.0-e1** engine by `measure_plugin_memo
 | WRAM | +381 bytes |
 | Banked ROM | +22,377 bytes |
 
-- **Bank 0:** nothing. Every function the plugin adds is compiled into a switchable ROM bank.
-- **WRAM:** 381 bytes at the default configuration. Almost all of the plugin's cost is here, and it is the budget worth watching — see the breakdown below.
-- **Banked ROM:** 22,377 bytes at the default component set — most of the plugin, and nearly all of it optional. Components you do not use switch off individually, and the two big default-off ones (Topdown Z axis, slope collision) add 1,167 and 1,629 bytes when switched on. See [What each engine setting costs](#what-each-engine-setting-costs), where turning off every on-by-default switch frees 34,196 bytes of banked ROM and 181 bytes of WRAM.
-- **Engine WRAM headroom:** a stock GB Studio 4.3.0 project leaves about **854 bytes** of WRAM free (usable engine WRAM is 7,776 bytes at 0xC0A0–0xDF00; the stock engine uses 6,922). With this plugin installed roughly **473 bytes** remain. That does not change with the number of global variables your project defines: the script memory array is a fixed 3,584 bytes at stock engine settings (VM_HEAP_SIZE + VM_MAX_CONTEXTS × VM_CONTEXT_STACK_SIZE = 768 + 16 × 64 words).
+- **Bank 0:** nothing. Everything the plugin adds is compiled into a switchable ROM bank.
+- **WRAM:** 381 bytes at the default settings. Almost all the plugin's cost is here, and it is the budget worth watching. See the breakdown below.
+- **Banked ROM:** 22,377 bytes with the default components on. Nearly all of it is optional, and components you do not use switch off one at a time. The two large default-off ones, Topdown Z axis and slope collision, add 1,167 and 1,629 bytes when switched on. See [What each engine setting costs](#what-each-engine-setting-costs), where turning off every on-by-default switch frees 34,196 bytes of banked ROM and 181 bytes of memory.
+- **Engine WRAM headroom:** a stock GB Studio 4.3.0 project leaves about **854 bytes** of WRAM free (the engine has 7,776 bytes to work with and uses 6,922 of them). With this plugin installed roughly **473 bytes** remain. Adding more global variables to your project does not change that figure, because script memory is a fixed 3,584 byte block at stock engine settings.
 - **SRAM:** not used. Save slots and cartridge requirements are unaffected.
 
 ### Where the WRAM goes
 
-How much the plugin consumes depends on which components are enabled and on the slider
-settings. Per-actor costs are multiplied by `MAX_ACTORS` — the **Max actors** setting,
-**21** by default (active *and* inactive slots). The rows below assume that default;
-lowering it scales every per-actor row down proportionally, and shrinks the engine's own
-`actors[]` array on top of that (60-71 B per slot).
+How much the plugin uses depends on which components are on and where the sliders sit.
+Per-actor costs are multiplied by **Max actors**, 21 by default, counting both active and
+inactive slots. The rows below assume that default. Lowering it scales every per-actor row
+down and shrinks the engine's own actor array on top of that, at 60 to 71 bytes per slot.
 
 | What | Size | Present when |
 |---|---|---|
-| Behavior table | 8 B × (behavior slots + 1) → **72 B** (8 slots) … **128 B** (15 slots) | always |
+| Behaviour table | 8 bytes per slot plus one, so **72 B** at 8 slots and **128 B** at 15 | always |
 | Core globals (event fields, callback table, scratch) | **44 B** | always |
-| Per actor: packed behavior id + state, X/Y velocity | 3 B × 21 = **63 B** | always |
-| Per actor: cached actor index | 1 B × 21 = **21 B** | always |
-| Per actor: parent pointer | 2 B × 21 = **42 B** | *Parent actors* |
-| Platform cache | 11 B × *Max moving platforms* → **22 B** (2) … **88 B** (8) | *Parent actors* |
-| Parent flag + counter | **2 B** | *Parent actors* |
-| Per actor: position snapshot | 4 B × 21 = **84 B** (+2 B × 21 = **42 B** with Z axis) | *Parent actors* **and** parenting mode = *Apply all parents positions delta* |
-| Player position snapshot | 4 B (+2 B with Z axis) | *Parent actors* **and** parenting mode = *Inherit first parent velocity* |
-| Per actor: Z position + Z velocity | 3 B × 21 = **63 B** | *Topdown Z axis* |
-| Z scratch | **2 B** | *Topdown Z axis* |
-| Slope scratch | **1 B** | *Slope collision* (with triangle/bounding-box model) |
-| Per actor: last-trigger index | 1 B × 21 = **21 B** | *Actors activate triggers* |
+| Per actor: behaviour slot and state together, plus X and Y velocity | 3 bytes each, **63 B** | always |
+| Per actor: its own index | 1 byte each, **21 B** | always |
+| Per actor: parent | 2 bytes each, **42 B** | **Parent actors** |
+| Platform cache | 11 bytes per platform, so **22 B** at 2 and **88 B** at 8 | **Parent actors** |
+| Parent flag and counter | **2 B** | **Parent actors** |
+| Per actor: position snapshot | 4 bytes each, **84 B**, plus 2 each again, **42 B**, with the Z axis | **Parent actors** with parenting mode **Apply all parents positions delta** |
+| Player position snapshot | 4 bytes, or 6 with the Z axis | **Parent actors** with parenting mode **Inherit first parent velocity** |
+| Per actor: Z position and Z velocity | 3 bytes each, **63 B** | **Topdown Z axis** |
+| Z working space | **2 B** | **Topdown Z axis** |
+| Slope working space | **1 B** | **Slope collision**, with the triangle or bounding box model |
+| Per actor: last trigger | 1 byte each, **21 B** | **Actors activate triggers** |
 
-The rows account for roughly 371 B of the measured 381 B at the default configuration
-(Parent actors on, *delta* parenting mode, Z axis off, slope off, triggers on, 8 behavior
-slots, 2 platforms, 21 actors); the remainder is alignment and scratch the table does not
-itemise. Turning **everything** on (all components, Z axis, slope, 15 behavior slots, 8
-platforms) lands near **600 B** — the plugin's maximum — and stripping every optional
+These rows account for roughly 371 of the measured 381 bytes at the default settings, which
+are Parent actors on, delta parenting mode, Z axis off, slope off, triggers on, 8 behaviour
+slots, 2 platforms and 21 actors. The rest is alignment and working space the table does
+not itemise. Turning everything on, meaning all components, the Z axis, slope, 15 behaviour
+slots and 8 platforms, lands near **600 B**, the plugin's maximum. Stripping every optional
 component out lands near **200 B**.
 
-Even the maximum fits in a stock project's WRAM headroom, but it leaves very little room
-for anything else. Choosing the *static* or *velocity* parenting mode instead of *delta*
-drops the per-actor position snapshot (84 B, or 126 B with the Z axis). By far the biggest
-single lever, though, is **Max actors**: each slot you cut off the top frees a whole
-`actor_t` (60-71 B) plus the per-actor rows above.
+Even the maximum fits in a stock project's spare memory, but it leaves very little for
+anything else. Choosing the static or velocity parenting mode instead of delta drops the
+per-actor position snapshot, 84 bytes, or 126 with the Z axis. The biggest single lever is
+**Max actors**: each slot you cut frees a whole actor, 60 to 71 bytes, plus the per-actor
+rows above.
 
 ---
 
 <!-- BANK0:BEGIN -->
 ## Bank 0 (HOME) Usage
 
-Bank 0 is the 16 KB non-switchable ROM bank that the GB Studio engine core,
-the interrupt handlers and the GBDK runtime all share. Banked ROM is cheap
-(add another bank), bank 0 is not, so it is usually the first thing a project
-runs out of.
+Bank 0 is the 16 KB fixed ROM bank shared by the GB Studio engine core, the
+interrupt handlers and the GBDK runtime. Extra banked ROM is cheap to add,
+bank 0 is not, so bank 0 is usually the first thing a project runs out of.
 
 | | Bytes |
 |---|---|
 | Bank 0 used by this plugin | **0** |
 
-**This plugin costs nothing in bank 0.** Every one of its functions is compiled
-into a switchable ROM bank; nothing it adds is resident in bank 0.
+**This plugin costs nothing in bank 0.** Everything it adds is compiled into a
+switchable ROM bank.
 <!-- BANK0:END -->
 
 ## Changelog
@@ -802,27 +841,25 @@ bumps, patch regeneration, packaging fixes and documentation edits are omitted.
 
 ### 2026-08-09
 
-- Added a per-behavior **Tile Collision Override** (Define Actor Behavior), which replaces
-  every tile collision mask the plugin tests outright when non-zero, so a behavior can
-  react to a fixed set of tile bits regardless of which direction it is testing. Compiled
-  out unless the new **Enable tile collision override** engine setting is ticked.
-- **Moved out to the new CollisionExPlugin**: the *Player tile collision mask XOR* engine
-  field and the *Get Tile Collision* event. Install CollisionExPlugin to keep using them —
-  the field name and the event id are unchanged, so existing projects pick them straight
-  back up. The per-scene-type collision tile palettes stay here as well as there, declared
-  identically in both, so this plugin's own per-behavior override has its tile values paintable
-  with nothing else installed.
+- Added a per-behaviour **Tile Collision Override** to Define Actor Behavior, which replaces
+  what every collision test looks for when set, so a behaviour can react to a fixed set of
+  tile values whichever way it is moving. Left out of the build unless the new **Enable tile
+  collision override** setting is ticked.
+- **Moved out to the new CollisionExPlugin**: the player tile collision override and the
+  **Get Tile Collision** event. Install CollisionExPlugin to keep using them. Existing
+  projects pick them straight back up. The per-scene-type collision swatches stay here as
+  well as there, declared identically in both, so this plugin's own per-behaviour override
+  has its values paintable with nothing else installed.
 
-- Added the spare collision tile bits to every scene type's paint palette as **Extra**
-  swatches — one per possible value of the bits that scene type leaves free, so 15 in Top
-  Down / Shmup / Point and Click, 7 in Adventure and the previously unreachable `0x80` in
-  Platformer, plus the four direction bits in Point and Click. Ladder and the six slopes
-  stay Platformer-only. See
+- Added the spare collision values to every scene type's swatches as **Extra** entries, one
+  per value that scene type leaves free: 15 in Top Down, Shmup and Point and Click, 7 in
+  Adventure, the previously unreachable highest value in Platformer, and the four directions
+  in Point and Click. Ladder and the six slopes stay Platformer only. See
   [Painting the extra collision values](#painting-the-extra-collision-values).
 
 ### 2026-08-07
 
-- Added further `#define` engine settings, so unused features can be compiled out to save ROM.
+- Added more engine settings, so unused features can be left out of the build to save ROM.
 
 ### 2026-08-06
 
@@ -859,4 +896,4 @@ bumps, patch regeneration, packaging fixes and documentation edits are omitted.
 ### 2026-07-03
 
 - Initial release.
-- Same-day fixes: state blipping, `int8_t` velocity instead of `int16_t`, and an `int16_t` calculation for bounce.
+- Same-day fixes: a state flicker, a narrower velocity value, and a wider calculation for bounce.
